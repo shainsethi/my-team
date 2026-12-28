@@ -1,7 +1,7 @@
 // node --test. Tries setup.mjs in an empty pretend home folder.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
@@ -184,6 +184,29 @@ test('undo takes out what setup put in, and nothing else', () => {
   assert.ok(existsSync(join(home, '.claude/skills/their-skill')));
   assert.equal(readFileSync(join(home, '.gemini/config/agents/theirs.md'), 'utf8'), 'theirs');
   assert.equal(readdirSync(copy, { recursive: true }).length, before, 'undo deleted files of the team itself');
+});
+
+test('after an update or a move of the folder, nothing old stays behind', () => {
+  const home = newHome();
+  const copy = download(home);
+  const outside = () => readdirSync(home, { recursive: true }).filter((path) => !path.startsWith('code'));
+  setup(home, copy);
+  rmSync(join(copy, 'skills/how'), { recursive: true });
+  rmSync(join(copy, 'agents/qa-tester.md'));
+  setup(home, copy);
+  assert.deepEqual(outside().filter((path) => /\/how$|qa-tester/.test(path)), []);
+
+  const moved = join(home, 'code/moved');
+  renameSync(copy, moved);
+  const done = setup(home, moved);
+  assert.equal(done.status, 0, done.stderr);
+  assert.equal(realpathSync(join(home, '.claude/skills/correct')), join(moved, 'skills/correct'));
+  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(moved, 'AGENTS.md'));
+
+  const again = join(home, 'code/again');
+  renameSync(moved, again);
+  setup(home, again, 'undo');
+  assert.deepEqual(outside().filter((path) => lstatSync(join(home, path)).isSymbolicLink() || path.endsWith('.md')), []);
 });
 
 test('repairs its own shortcut after a skill moved, and leaves a broken one that is not ours', () => {

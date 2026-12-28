@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 const team = import.meta.dirname;
 const home = homedir();
@@ -16,13 +16,11 @@ const isThere = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefin
 function link(from, place, takeOut = undo) {
   const real = join(team, from);
   const at = join(home, place);
-  if (takeOut) {
-    if (isThere(at) && lstatSync(at).isSymbolicLink() && readlinkSync(at) === real) unlinkSync(at);
-    return;
-  }
-  if (existsSync(at) && realpathSync(at) === realpathSync(real)) return;
-  const ourOldLink = isThere(at) && !existsSync(at) && lstatSync(at).isSymbolicLink() && readlinkSync(at).startsWith(`${team}/`);
-  if (ourOldLink) unlinkSync(at);
+  const to = lstatSync(at, { throwIfNoEntry: false })?.isSymbolicLink() && readlinkSync(at);
+  // This folder was moved: its old links are dead, but they still end the same way.
+  const fromOldPlace = to && !existsSync(at) && (place === '.my-team' || to.endsWith(`/${from}`));
+  if (fromOldPlace || (takeOut && to === real)) unlinkSync(at);
+  if (takeOut || (existsSync(at) && realpathSync(at) === realpathSync(real))) return;
   if (isThere(at)) return problems.push(`~/${place} already holds something else. Look at it, move it away, then run this again.`);
   mkdirSync(dirname(at), { recursive: true });
   symlinkSync(real, at);
@@ -83,6 +81,15 @@ for (const file of readdirSync(join(team, 'agents')))
 link('.', '.my-team');
 
 const accounts = ['.claude', ...readdirSync(home).filter((name) => name.startsWith('.claude-') && existsSync(join(home, name, '.claude.json')))];
+const places = [...accounts, '.agents'];
+
+// What this folder no longer has, for example after an update.
+const filesAt = (place) => (existsSync(join(home, place)) ? readdirSync(join(home, place)).map((name) => join(home, place, name)) : []);
+for (const at of [...places.map((place) => `${place}/skills`), ...accounts.map((account) => `${account}/agents`)].flatMap(filesAt))
+  if (!existsSync(at) && readlinkSync(at).startsWith(`${team}/`)) unlinkSync(at);
+for (const at of filesAt('.gemini/config/agents'))
+  if (at.endsWith('.md') && !existsSync(join(team, 'agents', basename(at))) && untouched(readFileSync(at, 'utf8'))) unlinkSync(at);
+
 const ourRules = '@~/.my-team/AGENTS.md';
 for (const account of accounts) {
   const rules = join(home, account, 'CLAUDE.md');
@@ -96,7 +103,6 @@ for (const file of readdirSync(join(team, 'agents'))) {
   forGemini(file);
   for (const account of accounts) link(`agents/${file}`, `${account}/agents/${file}`);
 }
-const places = [...accounts, '.agents'];
 for (const folder of ['skills', 'other-skills'].filter((name) => existsSync(join(team, name))))
   for (const skill of readdirSync(join(team, folder)).filter((name) => existsSync(join(team, folder, name, 'SKILL.md'))))
     for (const place of places) link(`${folder}/${skill}`, `${place}/skills/${skill}`);

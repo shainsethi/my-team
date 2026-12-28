@@ -24,7 +24,7 @@
         "noReactNativeRawText": {
           "level": "error",
           "options": {
-            "skip": ["ThemedText"]
+            "skip": ["ThemedText", "TabButton", "NativeTabs.Trigger.Label"]
           }
         }
       }

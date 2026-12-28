@@ -148,4 +148,6 @@ My rules use these skills from other people, so they come with it, each with its
 
 Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence.
 
+Everything else in here is mine, and you can use it under the [MIT licence](LICENSE).
+
 To change something in here, read [`CONTRIBUTING.md`](CONTRIBUTING.md).

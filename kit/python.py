@@ -75,6 +75,10 @@ def plant(code, tests, targets):
             print(f"\n{where}\n  was: {old}", *(f"\n  bug: {m[2]}" for m in missed if m[:2] == (where, old)), sep="")
 
 
+def tests_in(body):
+    return [n.name for n in body if isinstance(n, ast.FunctionDef) and n.name.startswith("test")]
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -85,9 +89,12 @@ def main():
     if not code or not tests:
         sys.exit(f"{folder} needs Python files, and tests in files named test_something.py.")
     for file in tests:  # unittest would skip these without a word
-        loose = [n.name for n in ast.parse(file.read_text()).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test")]
+        body = ast.parse(file.read_text()).body
+        classes = [n for n in body if isinstance(n, ast.ClassDef)]
+        shared = {base.id for n in classes for base in n.bases if isinstance(base, ast.Name)}
+        loose = tests_in(body) + [n.name for n in classes if not n.bases and n.name not in shared and tests_in(n.body)]
         if loose:
-            sys.exit(f"FAIL {file.name}: put {', '.join(loose)} in a unittest.TestCase class, or they never run.")
+            sys.exit(f"FAIL {file.name}: {', '.join(loose)} would never run. Use a class made from unittest.TestCase.")
     checks = [
         ("mistakes", "uvx", "ruff@0.17.8", "check", "--isolated", "--no-cache", "--select", LINT, "--ignore", SKIP, "--output-format", "concise", str(folder)),
         ("types", "uvx", "pyright@1.1.414", *map(str, code)),

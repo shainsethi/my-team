@@ -4,7 +4,7 @@ The `bug-hunt` skill says when to use what.
 
 ## Python folders
 
-`python3 ~/.my-team/kit/python.py ~/path/to/folder` checks mistakes, types, tests and leaked keys in about 5 seconds, and changes nothing. Add `--bugs price.py` to plant bugs in that file and see which ones no test notices. It can't change numbers written outside a function, such as `LIMIT = 5`, so check by hand that a test fails when you change those. It needs `uv` and `gitleaks`.
+`python3 ~/.my-team/kit/python.py ~/path/to/folder` checks mistakes, types, tests and leaked keys in about 5 seconds. It runs the folder's own tests, and changes nothing itself. Add `--bugs price.py` to plant bugs in that file and see which ones no test notices. It can't change numbers written outside a function, such as `LIMIT = 5`, so check by hand that a test fails when you change those. It needs `uv` and `gitleaks`.
 
 ## Does the right skill open?
 

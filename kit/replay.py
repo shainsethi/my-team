@@ -10,6 +10,7 @@ A run stops when the right thing opens. Use it after changing AGENTS.md or the d
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +36,8 @@ def judge(events, want):
                 continue
             steps += 1
             used = json.dumps(block["input"])
-            if block["name"] == "Skill" or "my-team/" in used:
+            reads = block["name"] == "Read" or re.search(r"\b(cat|head)\b", block["input"].get("command", ""))
+            if block["name"] == "Skill" or (reads and "my-team/" in used):
                 opened.append(block["input"].get("skill") or used)
                 if want == "nothing" and block["name"] == "Skill":
                     return False, opened
@@ -45,9 +47,9 @@ def judge(events, want):
                 return want == "nothing", opened
             if want == "nothing" and steps == STEPS_FOR_NOTHING:
                 return True, opened
-        if event["type"] == "result":
-            break
-    return want == "nothing", opened
+        if event["type"] == "result" and not event.get("is_error"):
+            return want == "nothing", opened
+    return False, [*opened, "Claude stopped without an answer"]
 
 
 def send(message):
@@ -57,7 +59,7 @@ def send(message):
                "--permission-mode", "dontAsk", "--allowedTools", ",".join(LOOK), "--no-session-persistence"]
     with subprocess.Popen(command, cwd=Path(folder).expanduser(), env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as claude:
-        answer = judge(map(json.loads, claude.stdout), want)
+        answer = judge(map(json.loads, claude.stdout or ()), want)
         claude.kill()
     return answer
 
@@ -72,6 +74,11 @@ def test():
     assert judge([write, skill], "humanizer")[0] is False, "too late: it was already writing"
     assert judge([rules, write], "nothing")[0]
     assert judge([skill], "nothing")[0] is False
+    assert judge([used("Bash", command="cat ~/.my-team/steps/fix-bug.md")], "fix-bug")[0]
+    assert judge([used("Grep", path="~/.my-team/", pattern="how")], "how")[0] is False, "looking for a word is not opening a skill"
+    assert judge([{"type": "result"}], "nothing")[0]
+    assert judge([{"type": "result", "is_error": True}], "nothing")[0] is False, "Claude stopped with an error"
+    assert judge([], "nothing")[0] is False, "Claude never started"
     assert messages("text\n| a | b | c |\n|---|---|---|\n| say | ~ | how |\n") == [["say", "~", "how"]]
     print("ok")
 
@@ -90,4 +97,5 @@ if __name__ == "__main__":
         print(f"{sum(right for right, _ in runs)} of {len(runs)}  {want:32} {say[:70]}")
         for right, opened in runs:
             if not right:
-                print("          opened instead:", ", ".join(o[:90] for o in opened) or "nothing")
+                print("          instead:", ", ".join(o[:90] for o in opened) or "nothing opened")
+    sys.exit(not answers or not all(right for right, _ in answers))

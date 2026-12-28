@@ -54,9 +54,15 @@ class Checker(unittest.TestCase):
         self.assertIn("says nothing about the tests", said)
 
     def test_tests_that_would_never_run_are_refused(self):
-        result, said = self.check(CODE, TEST + "\n\ndef test_loose():\n    assert False\n")
-        self.assertEqual(result, 1)
-        self.assertIn("test_loose", said)
+        for name, more in (("test_loose", "def test_loose():\n    assert False\n"), ("TestShop", "class TestShop:\n    def test_price(self):\n        assert False\n")):
+            with self.subTest(name):
+                result, said = self.check(CODE, f"{TEST}\n\n{more}")
+                self.assertEqual(result, 1)
+                self.assertIn(name, said)
+
+    def test_shared_tests_that_another_class_uses_are_fine(self):
+        shared = TEST.replace("class Shop(unittest.TestCase):", "class Prices:") + "\n\nclass Shop(Prices, unittest.TestCase):\n    pass\n"
+        self.assertNotIn("never", self.check(CODE, shared)[1])
 
     def test_a_bug_that_crashes_python_is_not_counted_as_caught(self):
         crash = "import os\n\n\ndef price(count):\n    if count == 100:\n        os.kill(os.getpid(), 11)\n    return count * 2 if count > 10 else count * 3\n"

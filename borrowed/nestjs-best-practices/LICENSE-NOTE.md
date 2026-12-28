@@ -1,1 +1,0 @@
-The author gives this out under MIT. That is written in the skill's header or in the README of https://github.com/kadajett/agent-nestjs-skills, which had no licence file at commit 3986e0cede33958e000f959031cbee0cd83c2941.

@@ -151,17 +151,6 @@
     ]
   },
   {
-    "repo": "kadajett/agent-nestjs-skills",
-    "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
-    "licence": "MIT",
-    "skills": [
-      {
-        "name": "nestjs-best-practices",
-        "path": "skills/nestjs-best-practices"
-      }
-    ]
-  },
-  {
     "repo": "currents-dev/playwright-best-practices-skill",
     "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
     "licence": "MIT",

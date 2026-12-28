@@ -68,7 +68,7 @@ kit/            checks that run by themselves, and a second look by Gemini
 other-work.md   big decisions, reviews, and when to start an agent
 ```
 
-My rules use these skills from other people, so they come with it, each with its licence. Vercel and Kadajett only name theirs, so those have a note instead. If you already have one, the setup leaves yours in place.
+My rules use these skills from other people, so they come with it, each with its licence. Vercel names the licence without including a file, so its two skills have a note instead. If you already have one, the setup leaves yours in place.
 
 | From | Skills | Licence |
 |---|---|---|
@@ -81,7 +81,6 @@ My rules use these skills from other people, so they come with it, each with its
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx | `taste-copywriting` | MIT |
 | [Addy Osmani](https://github.com/addyosmani/agent-skills) | `security-and-hardening`, `performance-optimization` | MIT |
 | [Vercel](https://github.com/vercel-labs/agent-skills) | `vercel-react-best-practices`, `web-design-guidelines` | MIT |
-| [Kadajett](https://github.com/kadajett/agent-nestjs-skills) | `nestjs-best-practices` | MIT |
 | [Currents](https://github.com/currents-dev/playwright-best-practices-skill) | `playwright-best-practices` | MIT |
 | [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor` | CC BY-SA 4.0 |
 

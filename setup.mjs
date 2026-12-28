@@ -1,6 +1,7 @@
 // Connects this folder to every AI on this computer: node setup.mjs. Takes it out again: node setup.mjs undo
 // Run it again after adding an agent or a skill, or after changing an agent. It never replaces a real file.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -30,6 +31,12 @@ function link(from, place, takeOut = undo) {
 
 // Gemini has other names for its tools, and a wrong name can make it hang. So it gets its own copy of each agent.
 const MADE = '# Made by my-team/setup.mjs. Change the agent there, not here.';
+// The code after it is made from the text, so it no longer fits once someone changed the file.
+const stamp = (text) => `${MADE} ${createHash('sha256').update(text).digest('hex').slice(0, 12)}\n`;
+const untouched = (file) => {
+  const [line] = file.match(/^# Made by .*\n/m) ?? [];
+  return line !== undefined && line === stamp(file.replace(line, ''));
+};
 const geminiTools = {
   Read: ['read_file'],
   Grep: ['run_command'],
@@ -50,14 +57,19 @@ function forGemini(file) {
   const unknown = names.filter((name) => !geminiTools[name]);
   if (unknown.length) return problems.push(`agents/${file} uses ${unknown}. Add its Gemini name to setup.mjs.`);
   const tools = [...new Set(names.flatMap((name) => geminiTools[name]))];
-  const text = `---\n${MADE}\nname: ${field('name')}\ndescription: ${JSON.stringify(field('description'))}\ntools: ${JSON.stringify(tools)}\n---\n${body}`;
-  const old = existsSync(at) ? readFileSync(at, 'utf8') : '';
-  if (undo) {
-    if (old.includes(MADE)) unlinkSync(at);
-    return;
+  const plain = `---\nname: ${field('name')}\ndescription: ${JSON.stringify(field('description'))}\ntools: ${JSON.stringify(tools)}\n---\n${body}`;
+  const text = plain.replace('---\n', `---\n${stamp(plain)}`);
+  if (existsSync(at)) {
+    const old = readFileSync(at, 'utf8');
+    if (!undo && old === text) return;
+    if (!untouched(old)) {
+      if (old.includes(MADE)) problems.push(`~/${place} was changed by hand, so it was left alone. Move your change to agents/${file} in this folder, delete that one, and run this again.`);
+      else if (!undo) problems.push(`~/${place} was not made by this script, so it was left alone.`);
+      return;
+    }
+    if (undo) unlinkSync(at);
   }
-  if (old === text) return;
-  if (old && !old.includes(MADE)) return problems.push(`~/${place} was not made by this script, so it was left alone.`);
+  if (undo) return;
   mkdirSync(dirname(at), { recursive: true });
   writeFileSync(at, text);
   console.log(`wrote ~/${place}`);
@@ -115,7 +127,7 @@ for (const place of places) {
   }
 }
 
-if (existsSync(join(team, '.git'))) spawnSync('git', ['-C', team, 'config', 'core.hooksPath', '.githooks']);
+if (existsSync(join(team, '.git'))) spawnSync('git', ['-C', team, 'config', ...(undo ? ['--unset', 'core.hooksPath'] : ['core.hooksPath', '.githooks'])]);
 
 if (problems.length) {
   console.error(problems.join('\n'));

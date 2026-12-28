@@ -12,7 +12,6 @@ const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
 // Git gives its hooks GIT_DIR, and then git in here would change the real folder.
 const withoutGit = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 const run = (HOME, ...command) => spawnSync(command[0], command.slice(1), { env: { ...withoutGit, HOME }, encoding: 'utf8' });
-const setup = (home, folder = team, ...more) => run(home, 'node', join(folder, 'setup.mjs'), ...more);
 // What someone else gets: only the files git gives them.
 function download(home, place = 'code/any-name') {
   const copy = join(home, place);
@@ -21,13 +20,15 @@ function download(home, place = 'code/any-name') {
   run(home, 'git', 'init', '-q', copy);
   return copy;
 }
+const copyOfOurs = download(newHome()); // setup changes the git settings of the folder it is in, so never run it in the real one
+const setup = (home, folder = copyOfOurs, ...more) => run(home, 'node', join(folder, 'setup.mjs'), ...more);
 const textIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile() && /\.(md|mjs|py|sh|json)$/.test(file.name)).map((file) => ({ path: relative(folder, join(file.parentPath, file.name)), text: readFileSync(join(file.parentPath, file.name), 'utf8') }));
 
 test('links everything, and a second run changes nothing', () => {
   const home = newHome();
   assert.equal(setup(home).status, 0);
-  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(team, 'AGENTS.md'));
-  assert.equal(realpathSync(join(home, '.agents/skills/how')), join(team, 'skills/how'));
+  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(copyOfOurs, 'AGENTS.md'));
+  assert.equal(realpathSync(join(home, '.agents/skills/how')), join(copyOfOurs, 'skills/how'));
   assert.equal(readdirSync(join(home, '.gemini/config/agents')).length, readdirSync(join(team, 'agents')).length);
   assert.equal(setup(home).stdout, 'These now read my-team: ~/.claude, Gemini.\n');
 });
@@ -142,7 +143,7 @@ test('every Claude account gets the rules, and a folder that is not an account i
   for (const folder of ['.claude-work', '.claude-something']) mkdirSync(join(home, folder));
   writeFileSync(join(home, '.claude-work/.claude.json'), '{}');
   assert.match(setup(home).stdout, /~\/\.claude, ~\/\.claude-work, Gemini/);
-  assert.equal(realpathSync(join(home, '.claude-work/CLAUDE.md')), join(team, 'AGENTS.md'));
+  assert.equal(realpathSync(join(home, '.claude-work/CLAUDE.md')), join(copyOfOurs, 'AGENTS.md'));
   assert.deepEqual(readdirSync(join(home, '.claude-something')), []);
 });
 
@@ -155,11 +156,11 @@ test('never replaces their own rules, and the line it suggests makes both work',
   assert.equal(status, 1);
   assert.equal(readFileSync(rules, 'utf8'), 'mine');
   const [line, path] = stderr.match(/@~\/(\S+)/);
-  assert.equal(realpathSync(join(home, path)), join(team, 'AGENTS.md'));
+  assert.equal(realpathSync(join(home, path)), join(copyOfOurs, 'AGENTS.md'));
   writeFileSync(rules, `mine\n${line}\n`);
   assert.equal(setup(home).status, 0);
   assert.equal(readFileSync(rules, 'utf8'), `mine\n${line}\n`);
-  assert.ok(setup(home, team, 'undo').stderr.includes(line), 'undo must say which line is left in their file');
+  assert.ok(setup(home, copyOfOurs, 'undo').stderr.includes(line), 'undo must say which line is left in their file');
 });
 
 test('undo takes out what setup put in, and nothing else', () => {
@@ -188,9 +189,9 @@ test('undo takes out what setup put in, and nothing else', () => {
 test('repairs its own shortcut after a skill moved, and leaves a broken one that is not ours', () => {
   const home = newHome();
   mkdirSync(join(home, '.claude/skills'), { recursive: true });
-  symlinkSync(join(team, 'old-place/how'), join(home, '.claude/skills/how'));
+  symlinkSync(join(copyOfOurs, 'old-place/how'), join(home, '.claude/skills/how'));
   assert.equal(setup(home).status, 0);
-  assert.equal(realpathSync(join(home, '.claude/skills/how')), join(team, 'skills/how'));
+  assert.equal(realpathSync(join(home, '.claude/skills/how')), join(copyOfOurs, 'skills/how'));
 
   const other = newHome();
   mkdirSync(join(other, '.claude/skills'), { recursive: true });
@@ -209,6 +210,26 @@ test('the pretend phone gets its one package the first time, and says how to get
   assert.match(phone().stdout, /uitest <tester> <command>/);
   assert.match(phone('anna', 'open', 'http://localhost:1').stdout, /No test browser found. Run: npx playwright install chromium/);
   assert.equal(readFileSync(join(home, 'npm'), 'utf8'), 'asked\n');
+});
+
+test('keeps what they changed in a Gemini agent, and still updates and takes out its own', () => {
+  const home = newHome();
+  const copy = download(home);
+  const at = (name) => join(home, '.gemini/config/agents', name);
+  mkdirSync(at(''), { recursive: true });
+  writeFileSync(at('developer.md'), '');
+  assert.match(setup(home, copy).stderr, /developer\.md/);
+  assert.equal(readFileSync(at('developer.md'), 'utf8'), '');
+
+  writeFileSync(at('tech-lead.md'), `${readFileSync(at('tech-lead.md'), 'utf8')}my own rule\n`);
+  writeFileSync(join(copy, 'agents/qa-tester.md'), `${readFileSync(join(copy, 'agents/qa-tester.md'), 'utf8')}a new team rule\n`);
+  assert.match(setup(home, copy).stderr, /tech-lead\.md/);
+  assert.match(readFileSync(at('tech-lead.md'), 'utf8'), /my own rule/);
+  assert.match(readFileSync(at('qa-tester.md'), 'utf8'), /a new team rule/);
+
+  assert.match(setup(home, copy, 'undo').stderr, /tech-lead\.md/);
+  assert.deepEqual(readdirSync(at('')).sort(), ['developer.md', 'tech-lead.md']);
+  assert.notEqual(run(home, 'git', '-C', copy, 'config', 'core.hooksPath').stdout, '.githooks\n', 'undo left the commit check on');
 });
 
 test('an agent that may not edit in Claude may not edit in Gemini', () => {

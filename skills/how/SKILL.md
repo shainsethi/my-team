@@ -1,6 +1,6 @@
 ---
 name: how
-description: "Use when the user asks how something in a project works, why it was built, or says teach me this, explain it simply, how does login work, walk me through payments, what happens when a user does this, or where should this live. Also before changing code nobody in this chat has read yet."
+description: "Use when the user asks how something in a project works, why it was built, or says teach me this, explain it simply, how does login work, walk me through payments, what happens when a user does this, or where should this live. It only explains. To change or fix something, follow a file in ~/.my-team/steps/."
 metadata:
   credits:
     source: pstack, poteto/how and poteto/teach

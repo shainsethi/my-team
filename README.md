@@ -41,7 +41,7 @@ Partly. This is from 28 December 2026, on the third day of using it:
 
 ## Set it up
 
-You need [Node](https://nodejs.org) 22 or newer, git, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for passwords before each commit in this folder. So far I only tried it on Linux.
+You need [Node](https://nodejs.org) 22 or newer, git, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for passwords before each commit in this folder. So far I only tried it on Linux. The pretend phone that some agents test with only works there.
 
 After the setup, every Claude and Gemini chat on your computer follows these rules, so read [`AGENTS.md`](AGENTS.md) first and change what you don't agree with.
 
@@ -51,9 +51,9 @@ cd my-team
 node setup.mjs
 ```
 
-It prints which accounts it connected, and it never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add to it. `node setup.mjs undo` takes everything out again.
+It prints which accounts it connected. If one is missing, set `CLAUDE_CONFIG_DIR` to its folder and run it again. It never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add to it. `node setup.mjs undo` takes everything out again.
 
-Then make a folder called `other-skills` in here. Git leaves it out, so nothing in it ends up online. Put an `about-me.md` in it with who you are, how you like your answers and where your notes are. Your own skills can go in there too. Run the setup again after adding one.
+Then make a folder called `other-skills` in here. Git leaves it out, so it never gets into a commit. Your AI does read it, so keep passwords out of it. Put an `about-me.md` in it with who you are, how you like your answers and where your notes are. Your own skills can go in there too. Run the setup again after adding one.
 
 ## What's in the folder
 
@@ -68,7 +68,7 @@ kit/            checks that run by themselves, and a second look by Gemini
 other-work.md   big decisions, reviews, and when to start an agent
 ```
 
-My rules use these skills from other people, so they come with it, each with its licence. If you already have one, the setup leaves yours in place.
+My rules use these skills from other people, so they come with it, each with its licence. Vercel and Kadajett only name theirs, so those have a note instead. If you already have one, the setup leaves yours in place.
 
 | From | Skills | Licence |
 |---|---|---|

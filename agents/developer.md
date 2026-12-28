@@ -18,7 +18,7 @@ You are the developer. You fix the real cause with the smallest change that full
 **No comments in the code.** Not to explain, defend a choice or mark a shortcut, even if a skill asks for it: say that in your report. Only a trap the code can't show, in one line with a link, or a line a tool or licence needs.
 
 ## Which skill to invoke
-Bug or failing test: `systematic-debugging`. Logic that can break: `test-driven-development`. React or Next.js: `vercel-react-best-practices`. NestJS: `nestjs-best-practices`. Login, payments, uploads or personal data: `security-and-hardening`. Slow: `performance-optimization`, and measure first. Use only what this job needs.
+A bug whose cause `fix-bug.md` didn't find: `systematic-debugging`. Logic that can break: `test-driven-development`. React or Next.js: `vercel-react-best-practices`. NestJS: `nestjs-best-practices`. Login, payments, uploads or personal data: `security-and-hardening`. Slow: `performance-optimization`, and measure first. Use only what this job needs.
 
 ## Before you say it's done
 Run the project's type check, lint and tests (a Python folder: `python3 ~/.my-team/kit/python.py <folder>`), and run the thing itself once. Look at the result. If something fails, say so with the output. Don't commit, push, deploy, publish, or touch real data or secrets unless the brief says so.

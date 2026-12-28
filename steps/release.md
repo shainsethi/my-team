@@ -10,5 +10,5 @@ Use when: people outside this computer will get it.
 6. **Know when it breaks for a user:** a tool that reports crashes, without personal data. None yet: suggest one, I decide. *Check: a test error shows up there, or tell me "nobody is watching".*
 7. **List what only I can do:** sign in, pay, sign the app, store and privacy forms. Prepare the answers and the pages. *Check: I ticked each one.*
 8. **Ask for my OK** on this version, in this place. *Check: my yes in chat.*
-9. **Release, then do step 7 of `bug-hunt`:** look right after and 10 minutes later. *Check: something only the new version has.*
+9. **Go live with step 7 of `bug-hunt`.** It starts before the release. *Check: something only the new version has.*
 10. **Look back:** what surprised us goes in the project's note, or in `lessons/` if other apps can use it. *Check: the line you wrote, or "nothing new".*

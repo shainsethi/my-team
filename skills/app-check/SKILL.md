@@ -1,6 +1,6 @@
 ---
 name: app-check
-description: Check a Supabase-backed web app (TanStack Start, or React with Vite, the Lovable style) for security holes, above all broken access control, who can read or change whose data, and prove each hole before reporting it. Built for apps too big to read in one go. Use when the user says "check this app", "is my app secure", "audit my Supabase app", "can users see each other's data", "row level security", "RLS", "check my Lovable app", "security review before launch", or /app-check. For general bugs use bug-hunt; for one known bug use systematic-debugging.
+description: Check a Supabase-backed web app (TanStack Start, or React with Vite, the Lovable style) for security holes, above all broken access control, who can read or change whose data, and prove each hole before reporting it. Built for apps too big to read in one go. Use when the user says "check this app", "is my app secure", "audit my Supabase app", "can users see each other's data", "row level security", "RLS", "check my Lovable app", "security review before launch", or /app-check. For general bugs use bug-hunt; for one known bug follow ~/.my-team/steps/fix-bug.md.
 metadata:
   credits:
     source: Supabase db advisors (free), trailofbits/skills (fp-check, supabase audit), our own benchmark

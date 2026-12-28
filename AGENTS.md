@@ -66,9 +66,9 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 | improve or check an existing screen | `impeccable` |
 | test everything, find all the bugs, is it ready to release | `bug-hunt` |
 | check this app is secure, can users see each other's data, RLS, audit my Supabase app | `app-check` |
-| you finished `steps/fix-bug.md` and the cause is still unclear. Never load it earlier | `systematic-debugging` |
+| step 2 of `steps/fix-bug.md` found no cause. Never load it earlier | `systematic-debugging` |
 | new feature, no clear plan yet | `brainstorming` |
-| review my code | `code-review` |
+| review my code | `code-review`. You don't have it: follow `agents/code-reviewer.md` |
 | you did this again, fix it for future apps too | `correct` |
 | building anything bigger than a small change; I'm lost, what did you build, AI slop | `follow-along` |
 | teach me this, how does it work, why was it built, where should this go | `how` |

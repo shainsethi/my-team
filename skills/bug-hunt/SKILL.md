@@ -1,6 +1,6 @@
 ---
 name: bug-hunt
-description: Find the bugs in an app, website, script or bot before users do, with checks, planted bugs, a playground and the agent team in the right order. Use when the user says "test everything", "find all the bugs", "zero bugs", "is it ready to release", "make it solid", "strict testing", or before any release, and after building logic about money, limits or people's data. For one known bug use systematic-debugging instead.
+description: Find the bugs in an app, website, script or bot before users do, with checks, planted bugs, a playground and the agent team in the right order. Use when the user says "test everything", "find all the bugs", "zero bugs", "is it ready to release", "make it solid", "strict testing", or before any release, and after building logic about money, limits or people's data. For one known bug follow ~/.my-team/steps/fix-bug.md instead.
 ---
 
 # Bug hunt
@@ -58,7 +58,7 @@ One round is normal. A second round only if the first found something serious.
 ## 6. Fix the cause
 For each finding: repeat it yourself first, because agents are sometimes wrong. Write the test that fails, fix the cause, then look for the same cause everywhere else. If the same kind of mistake came back, use the `correct` skill so it can't happen again. Then run step 2 again, all of it.
 
-## 7. After it goes live
+## 7. Go live
 Before a website release, save how the live site looks and answers now: main pages, one real action, errors in the console. Do the same right after, and again 10 minutes later. "The page loads" doesn't prove the new version is live, so look for something only the new version has. Worse than before: go back to the old version first, then find out why. For a phone app, install the store or test build on a real phone and do the main action once.
 
 ## Done when

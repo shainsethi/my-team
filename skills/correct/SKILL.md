@@ -1,6 +1,6 @@
 ---
 name: correct
-description: "Find the mistakes an AI keeps repeating in a project and make each one impossible, with a check that fails on the real mistake. Use when the user corrects the same thing a second time, says 'you did this again', 'why does this keep happening', 'fix it properly for future apps too', or /correct. Not for a bug that happened once: use systematic-debugging."
+description: "Find the mistakes an AI keeps repeating in a project and make each one impossible, with a check that fails on the real mistake. Use when the user corrects the same thing a second time, says 'you did this again', 'why does this keep happening', 'fix it properly for future apps too', or /correct. Not for a bug that happened once: follow ~/.my-team/steps/fix-bug.md."
 license: MIT, see LICENSE
 metadata:
   from: "https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7/skills/correct"
@@ -18,7 +18,7 @@ Assume every contributor is an agent that sees only the files it opened, copies 
 
 First, read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds. Group the mistakes into classes. A class counts once it has happened twice.
 
-Most corrections happen in chats, so commits miss them. On Claude, also search the user's own messages from the last 30 days in `~/.claude*/projects/*/*.jsonl` for words like "again", "I told you", "not good", "why didn't". Never read whole chats. Skip work and client folders, and anything `~/.my-team/other-skills/about-me.md` calls confidential. The same message often sits in several files: count it once. Quote the user with the date, and drop what a rule or check already covers.
+Most corrections happen in chats, so commits miss them. On Claude, also search the user's own messages from the last 30 days in this project's folder in `~/.claude*/projects/` for words like "again", "I told you", "not good", "why didn't". Never read whole chats. Look in other projects only if the user says yes, or if `~/.my-team/other-skills/about-me.md` already does. Skip work and client folders, and anything it calls confidential. The same message often sits in several files: count it once. Quote the user with the date, and drop what a rule or check already covers.
 
 Two signs carry no such words: the user quietly changed a file we wrote (their value is the rule), or nudged the same thing more than once, like "smaller", "still too big", "ok" (note where they stopped, not the steps). If they gave no reason, don't make one up.
 

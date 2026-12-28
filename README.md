@@ -2,7 +2,69 @@
 
 I use a few Claude accounts and Gemini, and I want them all to work the same way. So they all read this folder: the steps for each kind of job, the checks they have to pass, and the mistakes I already corrected. After the setup, yours read it too.
 
-![Map: the skills, steps and agents for plan, design, build, test, release and maintain](map.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
+  <img src="map.svg" width="560" alt="A circle: I say what I want, then plan, design, build, test, release and maintain. What I correct makes the next round better.">
+</picture>
+
+<details>
+<summary>Every skill, step, agent and rule</summary>
+
+| Stage | Name | What it does | Kind |
+|---|---|---|---|
+| Plan | [in-your-own-words](skills/in-your-own-words) | say it back first | skill |
+|  | [reframe](skills/reframe) | find the right words | skill |
+|  | [brainstorming](borrowed/brainstorming) | no clear plan yet | borrowed |
+|  | [to-tickets](borrowed/to-tickets) | I type it: cuts up a big plan | borrowed |
+|  | [how](skills/how) | teach me how and why | skill |
+|  | [teach](borrowed/teach) | I type it: a course over weeks | borrowed |
+| Design | [new-app](steps/new-app.md) | tools and first version | step |
+|  | two shapes | sketch both, pick one | rule |
+|  | [follow-along](skills/follow-along) | the plan as a drawing | skill |
+|  | [frontend-design](borrowed/frontend-design) | draw a new screen | borrowed |
+|  | [impeccable](borrowed/impeccable) | improve a screen | borrowed |
+| Build | [feature](steps/feature.md) | add or change, test first | step |
+|  | [fix-bug](steps/fix-bug.md) | find the real cause | step |
+|  | [change-code](steps/change-code.md) | tidy, same result | step |
+|  | [follow-along](skills/follow-along) | show me each piece | skill |
+| Test | [prove-it](steps/prove-it.md) | use the app like a user | step |
+|  | [bug-hunt](skills/bug-hunt) | find bugs before users | skill |
+|  | [app-check](skills/app-check) | can users see others’ data? | skill |
+|  | code-review | comes with Claude Code | borrowed |
+|  | gemini | another AI tries to break it | rule |
+| Release | [release](steps/release.md) | follow this list | step |
+|  | [bug-hunt](skills/bug-hunt) | the full round | skill |
+|  | [aso-seo-specialist](agents/aso-seo-specialist.md) | store text and keywords | agent |
+|  | the way back | how to undo it | rule |
+|  | my part | sign in, pay, forms, OK | rule |
+|  | look again | now and after 10 minutes | rule |
+| Maintain | lessons/ | first time: one line | rule |
+|  | [correct](skills/correct) | second time: a check | skill |
+|  | kit/ | checks that run alone | rule |
+|  | [ponytail-audit](borrowed/ponytail-audit) | find slop in a whole app | borrowed |
+| Any time | AGENTS.md | picks the step file | rule |
+|  | [follow-along](skills/follow-along) | I am lost: smaller, with a drawing | skill |
+|  | [reframe](skills/reframe) | I am lost: teach me the word | skill |
+|  | one job per chat | handover note, new chat | rule |
+|  | Read when | open 1 or 2 lessons | rule |
+|  | smallest change | nothing extra | rule |
+|  | no comments | the code says it | rule |
+|  | [humanizer](borrowed/humanizer) | before any text for people | borrowed |
+| Agents, for a big job | [product-manager](agents/product-manager.md) | what to build first | agent |
+|  | [tech-lead](agents/tech-lead.md) | how to build it | agent |
+|  | [market-researcher](agents/market-researcher.md) | will people pay | agent |
+|  | [ui-designer](agents/ui-designer.md) | draws the screens | agent |
+|  | [developer](agents/developer.md) | writes the code | agent |
+|  | [qa-tester](agents/qa-tester.md) | tries to break it | agent |
+|  | [code-reviewer](agents/code-reviewer.md) | reads the code | agent |
+|  | [ux-reviewer](agents/ux-reviewer.md) | judges the design | agent |
+|  | [beginner-tester](agents/beginner-tester.md) | acts like a new user | agent |
+|  | [aso-seo-specialist](agents/aso-seo-specialist.md) | be found in stores | agent |
+|  | [content-creator](agents/content-creator.md) | posts and scripts | agent |
+
+Not set up yet: a tool that reports crashes from live apps.
+
+</details>
 
 ## Using it
 

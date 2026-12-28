@@ -5,7 +5,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, rea
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
-import { map, onTheMap } from './map.mjs';
+import { list, onTheMap, pictures } from './map.mjs';
 
 const team = import.meta.dirname;
 const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
@@ -58,9 +58,11 @@ test('works on a computer that is not ours, from any folder', () => {
     for (const [, named] of text.matchAll(/~\/\.my-team\/([\w./-]*\w)/g)) assert.ok(named.startsWith('other-skills') || existsSync(join(home, '.my-team', named)), `${path} names ${named}, which is missing`);
   }
 
-  writeFileSync(join(copy, 'map.svg'), 'old');
+  for (const file of Object.keys(pictures)) writeFileSync(join(copy, file), 'old');
+  writeFileSync(join(copy, 'README.md'), readFileSync(join(copy, 'README.md'), 'utf8').replace('| Plan |', '| Old |'));
   run(home, 'node', join(home, '.my-team/map.mjs'));
-  assert.equal(readFileSync(join(copy, 'map.svg'), 'utf8'), map, 'map.mjs did nothing when started through ~/.my-team');
+  for (const [file, picture] of Object.entries(pictures)) assert.equal(readFileSync(join(copy, file), 'utf8'), picture, 'map.mjs did nothing when started through ~/.my-team');
+  assert.ok(readFileSync(join(copy, 'README.md'), 'utf8').includes(list), 'map.mjs did not write the list in the README');
 });
 
 test('someone else has every skill our rules name, and every skill those lead to', () => {
@@ -380,11 +382,12 @@ test('every step file is short, listed, and every step says how to check it', ()
   }
 });
 
-test('everything is on the map, and the picture is the newest one', () => {
+test('everything is in the list, and the README and the pictures are the newest ones', () => {
   const names = onTheMap.map((item) => item.name);
   for (const folder of ['steps', 'skills', 'agents'])
     for (const name of readdirSync(join(team, folder))) assert.ok(names.includes(name.replace('.md', '')), `${folder}/${name} is not on the map. Add it to map.mjs`);
-  assert.equal(readFileSync(join(team, 'map.svg'), 'utf8'), map, 'map.svg is old. Run: node map.mjs');
+  for (const [file, picture] of Object.entries(pictures)) assert.equal(readFileSync(join(team, file), 'utf8'), picture, `${file} is old. Run: node map.mjs`);
+  assert.ok(readFileSync(join(team, 'README.md'), 'utf8').includes(list), 'the list in README.md is old. Run: node map.mjs');
 });
 
 test('an agent can choose lessons from one line per file, and no file grows too long', () => {

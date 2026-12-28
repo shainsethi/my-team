@@ -42,6 +42,7 @@ const missing = ['/test-results/', '/playwright-report/', '/.stryker-tmp/'].filt
 if (missing.length) writeFileSync(ignoreFile, `${ignored.trimEnd()}\n\n# test results\n${missing.join('\n')}\n`);
 
 run('npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund');
+run('npx', 'expo', 'customize', 'tsconfig.json'); // writes expo-env.d.ts, which Expo otherwise makes at the first start
 run('git', 'config', 'core.hooksPath', '.githooks');
 run('npx', 'biome', 'check', '--write', '--reporter=summary', 'package.json', 'tsconfig.json', 'tests', 'playwright.config.ts');
 console.log('\nAdded. Now run "npm run check" and "npm run e2e" in the app, and fix what they find.');

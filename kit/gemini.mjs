@@ -12,7 +12,7 @@ const stop = (why) => {
 };
 const run = (command, args) => spawnSync(command, args, { cwd: project, encoding: 'utf8', maxBuffer: 50_000_000 });
 
-if (run('git', ['config', 'my-team.gemini']).stdout?.trim() !== 'yes')
+if (run('git', ['config', '--local', 'my-team.gemini']).stdout?.trim() !== 'yes')
   stop(`The code of ${project} would go to Google. Ask the user first, and never do it with work or client code. After a yes: git -C ${project} config my-team.gemini yes`);
 
 const diff = run('git', ['diff', '-W', base, '--', '.', ':!*.lock', ':!package-lock.json', ':!*.svg']);

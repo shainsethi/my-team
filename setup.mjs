@@ -4,12 +4,17 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 
 const team = import.meta.dirname;
 const home = homedir();
 const undo = process.argv[2] === 'undo';
 const problems = [];
+const stopOnProblems = () => {
+  if (!problems.length) return;
+  console.error(problems.join('\n'));
+  process.exit(1);
+};
 const isThere = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined; // also true for a broken link
 
 // Makes "place" show the file or folder in this team.
@@ -57,8 +62,8 @@ function forGemini(file) {
   const tools = [...new Set(names.flatMap((name) => geminiTools[name]))];
   const plain = `---\nname: ${field('name')}\ndescription: ${JSON.stringify(field('description'))}\ntools: ${JSON.stringify(tools)}\n---\n${body}`;
   const text = plain.replace('---\n', `---\n${stamp(plain)}`);
-  if (existsSync(at)) {
-    const old = readFileSync(at, 'utf8');
+  if (isThere(at)) {
+    const old = existsSync(at) ? readFileSync(at, 'utf8') : '';
     if (!undo && old === text) return;
     if (!untouched(old)) {
       if (old.includes(MADE)) problems.push(`~/${place} was changed by hand, so it was left alone. Move your change to agents/${file} in this folder, delete that one, and run this again.`);
@@ -73,14 +78,17 @@ function forGemini(file) {
   console.log(`wrote ~/${place}`);
 }
 
+link('.', '.my-team');
+stopOnProblems(); // the rules name files in ~/.my-team, so they are no use without it
+
 // A lesson nobody reads teaches nothing. The beginner-tester is left out on purpose: it must know nothing about our work.
 for (const file of readdirSync(join(team, 'agents')))
   if (file !== 'beginner-tester.md' && !readFileSync(join(team, 'agents', file), 'utf8').includes('my-team/lessons/'))
     problems.push(`agents/${file} never reads the lessons. Add the line about my-team/lessons/ that the other agents have.`);
 
-link('.', '.my-team');
-
-const accounts = ['.claude', ...readdirSync(home).filter((name) => name.startsWith('.claude-') && existsSync(join(home, name, '.claude.json')))];
+const named = readdirSync(home).filter((name) => name.startsWith('.claude-') && existsSync(join(home, name, '.claude.json')));
+const elsewhere = process.env.CLAUDE_CONFIG_DIR;
+const accounts = [...new Set(['.claude', ...named, ...(elsewhere ? [relative(home, elsewhere)] : [])])];
 const places = [...accounts, '.agents'];
 
 // What this folder no longer has, for example after an update.
@@ -133,10 +141,11 @@ for (const place of places) {
   }
 }
 
-if (existsSync(join(team, '.git'))) spawnSync('git', ['-C', team, 'config', ...(undo ? ['--unset', 'core.hooksPath'] : ['core.hooksPath', '.githooks'])]);
-
-if (problems.length) {
-  console.error(problems.join('\n'));
-  process.exit(1);
+if (existsSync(join(team, '.git'))) {
+  const config = (...args) => spawnSync('git', ['-C', team, 'config', '--local', ...args], { encoding: 'utf8' }).stdout;
+  if (undo) config('--unset', 'core.hooksPath', '^\\.githooks$');
+  else if (!config('core.hooksPath')) config('core.hooksPath', '.githooks');
 }
+
+stopOnProblems();
 console.log(`${undo ? 'Taken out of' : 'These now read my-team'}: ${accounts.map((name) => `~/${name}`).join(', ')}, Gemini.`);

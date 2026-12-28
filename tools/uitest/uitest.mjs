@@ -2,7 +2,7 @@
 import { chromium } from "playwright-core";
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 const HELP = `uitest <tester> <command>
@@ -17,7 +17,7 @@ const HELP = `uitest <tester> <command>
 Every command prints the path of a screen picture. Read it to see the screen.`;
 const [, , name, act, arg = "", ...more] = process.argv;
 if (!/^[a-z0-9-]+$/.test(name ?? "") || !act) { console.log(HELP); process.exit(1); }
-const home = join(tmpdir(), `uitest-${process.getuid()}`, name), stateFile = join(home, "state.json"), shots = join(home, "shots");
+const home = join(homedir(), ".cache/uitest", name), stateFile = join(home, "state.json"), shots = join(home, "shots");
 const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile)) : null;
 const running = (s) => { try { return readFileSync(`/proc/${s.pid}/cmdline`, "utf8").includes(join(home, "profile")); } catch { return false; } };
 

@@ -1,7 +1,7 @@
 // Copies other people's skills into borrowed/, at the versions written in borrowed/sources.json.
 // "node kit/borrow.mjs newest" moves them to the authors' newest version. Read "git diff borrowed" before you commit it: an AI will follow that text.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -27,6 +27,12 @@ for (const source of sources) {
   git('sparse-checkout', 'set', '--no-cone', '/LICEN*', '/NOTICE*', ...[...source.skills.map((skill) => skill.path), source.agents].filter(Boolean).map((path) => `/${path}/`));
   git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', newest ? 'HEAD' : source.commit);
   git('checkout', '-q', 'FETCH_HEAD');
+  const wrong = source.skills.find(({ name, path }) => !/^[a-z0-9-]+$/.test(name) || !existsSync(join(copy, path, 'SKILL.md')));
+  if (wrong) {
+    console.error(`${source.repo}: left alone. There is no ${wrong.path}/SKILL.md, or "${wrong.name}" is not a plain name. Correct it in borrowed/sources.json.`);
+    process.exitCode = 1;
+    continue;
+  }
   source.commit = git('rev-parse', 'HEAD');
 
   for (const { name, path } of source.skills) {
@@ -39,6 +45,6 @@ for (const source of sources) {
   }
   if (source.agents) cpSync(join(copy, source.agents), join(borrowed, source.skills[0].name, 'agents'), { recursive: true });
   rmSync(copy, { recursive: true });
+  writeFileSync(list, `${JSON.stringify(sources, null, 2)}\n`);
   console.log(`${source.repo}: ${source.skills.map((skill) => skill.name).join(', ')}`);
 }
-writeFileSync(list, `${JSON.stringify(sources, null, 2)}\n`);

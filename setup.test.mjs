@@ -1,7 +1,7 @@
-// node --test. Tries setup.mjs in an empty pretend home folder.
+// node --test. Tries setup.mjs and the scripts in kit/ in an empty pretend home folder.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
@@ -9,9 +9,9 @@ import { map, onTheMap } from './map.mjs';
 
 const team = import.meta.dirname;
 const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
-// Git gives its hooks GIT_DIR, and then git in here would change the real folder.
-const withoutGit = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
-const run = (HOME, ...command) => spawnSync(command[0], command.slice(1), { env: { ...withoutGit, HOME }, encoding: 'utf8' });
+// GIT_DIR (git sets it for its hooks) and CLAUDE_CONFIG_DIR would make a test change the real folder or the real account.
+const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GIT|CLAUDE)_/.test(name)));
+const run = (HOME, ...command) => spawnSync(command[0], command.slice(1), { env: { ...clean, HOME }, encoding: 'utf8' });
 // What someone else gets: only the files git gives them.
 function download(home, place = 'code/any-name') {
   const copy = join(home, place);
@@ -21,6 +21,15 @@ function download(home, place = 'code/any-name') {
   return copy;
 }
 const copyOfOurs = download(newHome()); // setup changes the git settings of the folder it is in, so never run it in the real one
+const writeIn = (folder, files) => {
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(folder, name, '..'), { recursive: true });
+    writeFileSync(join(folder, name), text, { mode: name.startsWith('bin/') ? 0o755 : 0o644 });
+  }
+};
+function commit(home, folder) {
+  for (const command of [['init', '-q'], ['add', '-A'], ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'saved']]) run(home, 'git', '-C', folder, ...command);
+}
 const setup = (home, folder = copyOfOurs, ...more) => run(home, 'node', join(folder, 'setup.mjs'), ...more);
 const textIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile() && /\.(md|mjs|py|sh|json)$/.test(file.name)).map((file) => ({ path: relative(folder, join(file.parentPath, file.name)), text: readFileSync(join(file.parentPath, file.name), 'utf8') }));
 
@@ -122,17 +131,17 @@ test('a private word never gets into a commit, also when it is only gone from th
   const bin = join(home, 'bin');
   mkdirSync(bin);
   for (const name of ['gitleaks', 'node']) writeFileSync(join(bin, name), '#!/bin/sh\n', { mode: 0o755 });
-  const git = (...args) => spawnSync('git', ['-C', copy, '-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'core.hooksPath=.githooks', ...args], { env: { ...withoutGit, HOME: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
+  const git = (...args) => spawnSync('git', ['-C', copy, '-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'core.hooksPath=.githooks', ...args], { env: { ...clean, HOME: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
   mkdirSync(join(copy, 'other-skills'));
   const word = ['zebra', 'fish'].join(''); // written out, this file would have the word in it too
   writeFileSync(join(copy, 'other-skills/private-words.txt'), `${word}\n`);
   git('add', '-A');
   assert.equal(git('commit', '-qm', 'clean').status, 0);
   const file = join(copy, 'tools/uitest/uitest');
-  const clean = readFileSync(file, 'utf8');
-  writeFileSync(file, `${clean}# for the ${word.toUpperCase()} client\n`);
+  const before = readFileSync(file, 'utf8');
+  writeFileSync(file, `${before}# for the ${word.toUpperCase()} client\n`);
   git('add', '-A');
-  writeFileSync(file, clean);
+  writeFileSync(file, before);
   const { status, stdout, stderr } = git('commit', '-qm', 'oops');
   assert.notEqual(status, 0, 'the word is in the commit');
   assert.match(stdout + stderr, /tools\/uitest\/uitest/, 'it must say where the word is');
@@ -161,6 +170,31 @@ test('never replaces their own rules, and the line it suggests makes both work',
   assert.equal(setup(home).status, 0);
   assert.equal(readFileSync(rules, 'utf8'), `mine\n${line}\n`);
   assert.ok(setup(home, copyOfOurs, 'undo').stderr.includes(line), 'undo must say which line is left in their file');
+});
+
+test('stops before it connects anything when ~/.my-team is something else', () => {
+  const home = newHome();
+  mkdirSync(join(home, '.my-team'));
+  assert.match(setup(home).stderr, /~\/\.my-team already holds something else/);
+  assert.deepEqual(readdirSync(home), ['.my-team']);
+});
+
+test('finds an account that Claude was told to keep somewhere else', () => {
+  const home = newHome();
+  const { stdout } = spawnSync('node', [join(copyOfOurs, 'setup.mjs')], { env: { ...clean, HOME: home, CLAUDE_CONFIG_DIR: join(home, 'work/claude') }, encoding: 'utf8' });
+  assert.match(stdout, /~\/\.claude, ~\/work\/claude, Gemini/);
+  assert.equal(realpathSync(join(home, 'work/claude/CLAUDE.md')), join(copyOfOurs, 'AGENTS.md'));
+});
+
+test('leaves their own git hooks in place', () => {
+  const home = newHome();
+  const copy = download(home);
+  const hooks = (...value) => run(home, 'git', '-C', copy, 'config', 'core.hooksPath', ...value).stdout.trim();
+  hooks('theirs');
+  setup(home, copy);
+  assert.equal(hooks(), 'theirs');
+  setup(home, copy, 'undo');
+  assert.equal(hooks(), 'theirs');
 });
 
 test('undo takes out what setup put in, and nothing else', () => {
@@ -229,7 +263,7 @@ test('the pretend phone gets its one package the first time, and says how to get
   const bin = join(home, 'bin');
   mkdirSync(bin);
   writeFileSync(join(bin, 'npm'), '#!/bin/sh\necho asked >> "$HOME/npm"\nmkdir -p node_modules/playwright-core && echo "export const chromium = {}" > node_modules/playwright-core/index.mjs && echo \'{"exports":"./index.mjs"}\' > node_modules/playwright-core/package.json\n', { mode: 0o755 });
-  const phone = (...args) => spawnSync(join(copy, 'tools/uitest/uitest'), args, { env: { ...withoutGit, HOME: home, TMPDIR: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
+  const phone = (...args) => spawnSync(join(copy, 'tools/uitest/uitest'), args, { env: { ...clean, HOME: home, TMPDIR: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
   assert.match(phone().stdout, /uitest <tester> <command>/);
   assert.match(phone('anna', 'open', 'http://localhost:1').stdout, /No test browser found. Run: npx playwright install chromium/);
   assert.equal(readFileSync(join(home, 'npm'), 'utf8'), 'asked\n');
@@ -241,8 +275,11 @@ test('keeps what they changed in a Gemini agent, and still updates and takes out
   const at = (name) => join(home, '.gemini/config/agents', name);
   mkdirSync(at(''), { recursive: true });
   writeFileSync(at('developer.md'), '');
+  symlinkSync(join(home, 'their-notes'), at('ui-designer.md'));
   assert.match(setup(home, copy).stderr, /developer\.md/);
   assert.equal(readFileSync(at('developer.md'), 'utf8'), '');
+  assert.ok(!existsSync(join(home, 'their-notes')), 'it wrote through their link');
+  unlinkSync(at('ui-designer.md'));
 
   writeFileSync(at('tech-lead.md'), `${readFileSync(at('tech-lead.md'), 'utf8')}my own rule\n`);
   writeFileSync(join(copy, 'agents/qa-tester.md'), `${readFileSync(join(copy, 'agents/qa-tester.md'), 'utf8')}a new team rule\n`);
@@ -253,6 +290,73 @@ test('keeps what they changed in a Gemini agent, and still updates and takes out
   assert.match(setup(home, copy, 'undo').stderr, /tech-lead\.md/);
   assert.deepEqual(readdirSync(at('')).sort(), ['developer.md', 'tech-lead.md']);
   assert.notEqual(run(home, 'git', '-C', copy, 'config', 'core.hooksPath').stdout, '.githooks\n', 'undo left the commit check on');
+});
+
+test('the pretend phone never cleans up in the temp folder that everyone shares', () => {
+  const home = newHome();
+  const copy = download(home);
+  writeIn(copy, { 'tools/uitest/node_modules/playwright-core/index.mjs': 'export const chromium = {}', 'tools/uitest/node_modules/playwright-core/package.json': '{"exports":"./index.mjs"}' });
+  writeIn(home, { 'work/anna/note': '' });
+  symlinkSync(join(home, 'work'), join(home, `uitest-${process.getuid()}`));
+  spawnSync(join(copy, 'tools/uitest/uitest'), ['anna', 'stop'], { env: { ...clean, HOME: home, TMPDIR: home } });
+  assert.ok(existsSync(join(home, 'work/anna/note')));
+});
+
+test('Gemini only gets the code of a project that said yes itself', () => {
+  const home = newHome();
+  const project = join(home, 'project');
+  writeIn(project, { 'a.txt': 'a' });
+  commit(home, project);
+  const send = () => run(home, 'node', join(copyOfOurs, 'kit/gemini.mjs'), project).stderr;
+  run(home, 'git', 'config', '--global', 'my-team.gemini', 'yes');
+  assert.match(send(), /would go to Google/);
+  run(home, 'git', '-C', project, 'config', 'my-team.gemini', 'yes');
+  assert.match(send(), /Nothing changed/);
+});
+
+test('a borrowed skill stays when its author moved it, and nothing outside borrowed/ is touched', () => {
+  const home = newHome();
+  const copy = download(home);
+  const author = join(home, 'author');
+  writeIn(author, { 'skills/new-place/SKILL.md': 'newer', LICENSE: 'free' });
+  commit(home, author);
+  run(home, 'git', 'config', '--global', `url.file://${author}.insteadOf`, 'https://github.com/a/b.git');
+  const borrow = (skill) => {
+    writeIn(copy, { 'borrowed/sources.json': JSON.stringify([{ repo: 'a/b', commit: 'old', licence: 'MIT', skills: [skill] }]) });
+    return run(home, 'node', join(copy, 'kit/borrow.mjs'), 'newest');
+  };
+  const skill = join(copy, 'borrowed/humanizer/SKILL.md');
+  const before = readFileSync(skill, 'utf8');
+  const moved = borrow({ name: 'humanizer', path: 'skills/old-place' });
+  assert.equal(moved.status, 1);
+  assert.match(moved.stderr, /a\/b.*skills\/old-place/);
+  assert.equal(readFileSync(skill, 'utf8'), before);
+  assert.equal(JSON.parse(readFileSync(join(copy, 'borrowed/sources.json'), 'utf8'))[0].commit, 'old');
+  assert.equal(borrow({ name: '../skills', path: 'skills/new-place' }).status, 1);
+  assert.ok(existsSync(join(copy, 'skills/how/SKILL.md')));
+  assert.equal(borrow({ name: 'humanizer', path: 'skills/new-place' }).status, 0);
+  assert.equal(readFileSync(skill, 'utf8'), 'newer');
+});
+
+test('the Expo kit changes nothing when it can not finish, and says which commands it replaced', () => {
+  const home = newHome();
+  const app = join(home, 'app');
+  writeIn(home, { 'bin/npm': '#!/bin/sh\n', 'bin/npx': '#!/bin/sh\n' });
+  const add = (files) => {
+    writeIn(app, files);
+    commit(home, app);
+    return spawnSync('node', [join(copyOfOurs, 'kit/add.mjs'), app], { env: { ...clean, HOME: home, PATH: `${join(home, 'bin')}:${process.env.PATH}` }, encoding: 'utf8' });
+  };
+  const changed = () => run(home, 'git', '-C', app, 'status', '--porcelain').stdout;
+  const hidden = add({ 'src/app/index.tsx': '', 'package.json': '{"scripts":{"test":"jest"}}', 'tsconfig.json': '{ "compilerOptions": {}, }', 'playwright.config.ts': 'mine', '.gitignore': '/playwright.config.ts\n' });
+  assert.match(hidden.stderr, /playwright\.config\.ts/);
+  assert.equal(readFileSync(join(app, 'playwright.config.ts'), 'utf8'), 'mine');
+  assert.match(add({ '.gitignore': '' }).stderr, /tsconfig\.json/);
+  assert.equal(changed(), '');
+  const done = add({ 'tsconfig.json': '{}' });
+  assert.equal(done.status, 0, done.stderr);
+  assert.match(done.stdout, /"test".*jest/);
+  assert.match(changed(), /package\.json/);
 });
 
 test('an agent that may not edit in Claude may not edit in Gemini', () => {

@@ -1,0 +1,10 @@
+# Lessons about screens
+
+Read when: you add or change anything a person sees or taps.
+
+- **One box was unticked and another one changed.** The list moved 32 px when Safari's bar hid, so the tap landed on the wrong row. Never size anything from the window's height.
+- **Two quick taps undid each other.** New state was made from an old copy. Use `setX((now) => ...)`.
+- **A double tap on the X lost a photo.** Leaving threw work away without asking. Ask before anything unsaved is lost.
+- **Falling leaves showed through the words.** The words had no solid color behind them. "Behind" only works when what's in front is solid.
+- **A number appearing in a button pushed its neighbour.** Keep room for what can appear later.
+- **Pretty colors were too pale for words.** Measure the contrast (4.5 or more) in light and dark. A test does it.

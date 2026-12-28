@@ -1,0 +1,1 @@
+The author gives this out under MIT. That is written in the skill's header or in the README of https://github.com/vercel-labs/agent-skills, which had no licence file at commit 18e8440f8e9eebe072fe1617bf19af957e942a97.

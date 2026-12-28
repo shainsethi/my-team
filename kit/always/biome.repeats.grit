@@ -1,0 +1,13 @@
+// Mistakes that came back more than once. Each message says what to write instead.
+language js
+
+or {
+  `$router.push($_)` as $call where {
+    $router <: r"router|useRouter\(\)",
+    register_diagnostic(span=$call, message="A double tap can open this page twice. Use router.navigate(...).", severity="error")
+  },
+  `$set(!$old)` as $call where {
+    $set <: r"set[A-Z].*",
+    register_diagnostic(span=$call, message="Two quick taps can both use the old value. Use the newest one: setX((now) => !now).", severity="error")
+  }
+}

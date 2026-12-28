@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "src/app/**/*.tsx",
+    "tests/*.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "tests/**"
+  ],
+  "ignoreDependencies": []
+}

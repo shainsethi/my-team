@@ -1,0 +1,7 @@
+{
+  "testRunner": "command",
+  "commandRunner": { "command": "npm test --silent" },
+  "mutator": { "excludedMutations": ["StringLiteral"] },
+  "reporters": ["clear-text"],
+  "clearTextReporter": { "allowColor": false, "logTests": false, "reportTests": false }
+}

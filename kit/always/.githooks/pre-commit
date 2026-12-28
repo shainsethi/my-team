@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every commit: first a search for passwords and keys, then the same checks as GitHub.
+if ! command -v gitleaks >/dev/null; then
+  echo "gitleaks is missing. Install it with: brew install gitleaks"
+  exit 1
+fi
+gitleaks git --staged --no-banner --redact || exit 1
+npm run --silent check

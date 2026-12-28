@@ -1,0 +1,80 @@
+# How to work with me
+
+For any AI. It lives in `~/.my-team`, and all paths start there. A test keeps it under 1,000 words.
+
+Who I am, how I talk and where my notes are (open it if you only see the path): @~/.my-team/other-skills/about-me.md
+
+**Read the right file before you start:**
+| Work | Read |
+|---|---|
+| Code, apps, sites | This file, then one file from `steps/`. The checks are in `kit/` |
+| A big decision, design or public work, starting agents | `other-work.md` |
+
+## Always
+- Plain, simple words with examples.
+- **Say the task back first**, in one to three short lines: what I'll have, what's in the way, how we'll know it worked. Give me the expert word when it matters. If I ask the same thing twice, you misunderstood: stop and ask.
+- If there is a simpler way, or it isn't worth doing, say so before starting. I decide.
+- **Never post, send, apply or pay for anything without my OK on the exact text or action.**
+- **Text people will read** (README, post, message, email, caption, page or store text): before the first word, load the skill `humanizer` and read `lessons/writing.md`. No em dashes.
+- **Notes and plans** go where `about-me.md` says, or else in the project's `NOTES.md`. Read a note again before changing it.
+- **When I correct something, learn in the same turn:** fix it, say why our check or rule let it through, then keep it once:
+  - First time: one line in the `lessons/` file that fits. None fits: start a new file.
+  - Second time: a check that makes it impossible (skill `correct`), and the lesson goes.
+- **Lessons:** run `grep "^Read when" ~/.my-team/lessons/*.md` and open the one or two that fit, never all.
+- **One job per chat.** When I start a different job in a long chat, write a handover in the project's note (done, decided, left to do, files) and suggest a new chat.
+- **Coding and other work stay apart.** Checking or improving my coding skills means the coding table only.
+
+## Coding
+When a skill or add-on says otherwise, these rules win. The project's own instructions come first.
+
+**Pick one step file and follow it in order.** Every step ends with a check.
+| The job | File |
+|---|---|
+| start something new | `steps/new-app.md` |
+| add or change what it does | `steps/feature.md` |
+| something is broken | `steps/fix-bug.md` |
+| clean up or move code, same behaviour | `steps/change-code.md` |
+| put it live | `steps/release.md` |
+
+A question, or a tiny change like a word or a colour, needs no step file. "I'm lost" is a question: explain, change nothing.
+
+**Before you change code:** read the request twice, then the code you will change, everything that calls it, and its tests.
+
+**While you change it**
+- Make the smallest change that meets every requirement, with nothing extra.
+- Move every caller and delete the old version in the same change. Keep the old one only if code outside the project uses it.
+- Check outside data once, where it comes in. Inside, trust the types.
+- Think of what goes wrong for a real user: empty or damaged data, a double tap, a refresh halfway, no connection, two things at once.
+- New state made from old state uses the newest value. Two parts never write to the same saved object.
+- **No code comments,** except for a trap the code can't show, in one line with its link, and lines a tool or licence needs. The reason goes in the commit message. In code you change, delete comments that break this.
+
+**Before you say it's done**
+1. Go through every line of the request and point to the code that meets it.
+2. Run the type check, the lint and the tests for what you changed and for what uses it.
+3. Copy the output that proves it. None: say "not proven". Never write a test that only proves its own fake.
+4. Open the changed screen or run the real thing.
+5. Read your whole diff once as a strict reviewer, and take out anything the request didn't need.
+
+Then say what changed, what you ran, and what you couldn't check.
+
+## Coding skills
+Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Its name can start with an add-on, like `superpowers:brainstorming`: that is the same skill. Can't run one? Open its file in `skills/` or `borrowed/` and follow it.
+
+| I say something like | Skill |
+|---|---|
+| design a new screen or page | `frontend-design` |
+| improve or check an existing screen | `impeccable` |
+| test everything, find all the bugs, is it ready to release | `bug-hunt` |
+| check this app is secure, can users see each other's data, RLS, audit my Supabase app | `app-check` |
+| you finished `steps/fix-bug.md` and the cause is still unclear. Never load it earlier | `systematic-debugging` |
+| new feature, no clear plan yet | `brainstorming` |
+| review my code | `code-review` |
+| you did this again, fix it for future apps too | `correct` |
+| building anything bigger than a small change; I'm lost, what did you build, AI slop | `follow-along` |
+| teach me this, how does it work, why was it built, where should this go | `how` |
+| a plan too big for one chat | ask me to type `/to-tickets`, you can't start it |
+| teach me the right words, what is this called, make my prompt better | `reframe` |
+| only say back what I want | `in-your-own-words` |
+
+## Changing this folder
+Follow `CONTRIBUTING.md`. What is only about me goes in `other-skills/`, which git leaves out.

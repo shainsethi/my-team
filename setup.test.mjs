@@ -1,0 +1,222 @@
+// node --test. Tries setup.mjs in an empty pretend home folder.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { test } from 'node:test';
+import { map, onTheMap } from './map.mjs';
+
+const team = import.meta.dirname;
+const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
+// Git gives its hooks GIT_DIR, and then git in here would change the real folder.
+const withoutGit = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+const run = (HOME, ...command) => spawnSync(command[0], command.slice(1), { env: { ...withoutGit, HOME }, encoding: 'utf8' });
+const setup = (home, folder = team, ...more) => run(home, 'node', join(folder, 'setup.mjs'), ...more);
+// What someone else gets: only the files git gives them.
+function download(home, place = 'code/any-name') {
+  const copy = join(home, place);
+  for (const file of run(home, 'git', '-C', team, 'ls-files', '--cached', '--others', '--exclude-standard').stdout.trim().split('\n'))
+    if (existsSync(join(team, file))) cpSync(join(team, file), join(copy, file), { recursive: true, verbatimSymlinks: true });
+  run(home, 'git', 'init', '-q', copy);
+  return copy;
+}
+const wordsFile = join(team, 'other-skills/private-words.txt');
+const privateWords = existsSync(wordsFile) ? readFileSync(wordsFile, 'utf8').trim().split('\n') : [];
+const textIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile() && /\.(md|mjs|py|sh|json)$/.test(file.name)).map((file) => ({ path: relative(folder, join(file.parentPath, file.name)), text: readFileSync(join(file.parentPath, file.name), 'utf8') }));
+
+test('links everything, and a second run changes nothing', () => {
+  const home = newHome();
+  assert.equal(setup(home).status, 0);
+  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(team, 'AGENTS.md'));
+  assert.equal(realpathSync(join(home, '.agents/skills/how')), join(team, 'skills/how'));
+  assert.equal(readdirSync(join(home, '.gemini/config/agents')).length, readdirSync(join(team, 'agents')).length);
+  assert.equal(setup(home).stdout, 'These now read my-team: ~/.claude, Gemini.\n');
+});
+
+test('works on a computer that is not ours, from any folder', () => {
+  const home = newHome();
+  const copy = download(home);
+  const done = setup(home, copy);
+  assert.equal(done.status, 0, done.stderr);
+  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(copy, 'AGENTS.md'));
+  assert.deepEqual(readdirSync(join(home, '.claude/agents')), readdirSync(join(team, 'agents')));
+  assert.deepEqual(readdirSync(home).filter((name) => name.startsWith('.claude')), ['.claude']);
+  assert.equal(run(home, 'git', '-C', copy, 'config', 'core.hooksPath').stdout, '.githooks\n');
+
+  assert.ok(!existsSync(join(copy, 'other-skills')), 'git gives away other-skills');
+  for (const { path, text } of textIn(copy).filter(({ path }) => !/^(borrowed\/|\.git\/|setup\.test)/.test(path))) {
+    assert.doesNotMatch(text, /~\/Notes|Workspace\/personal|\/home\/[a-z]/, `${path} has a path that is only right on one computer`);
+    for (const word of privateWords) assert.doesNotMatch(text, new RegExp(`\\b${word}\\b`, 'i'), `${path} has "${word}" in it, which is in other-skills/private-words.txt`);
+    for (const [, named] of text.matchAll(/~\/\.my-team\/([\w./-]*\w)/g)) assert.ok(named.startsWith('other-skills') || existsSync(join(home, '.my-team', named)), `${path} names ${named}, which is missing`);
+  }
+
+  writeFileSync(join(copy, 'map.svg'), 'old');
+  run(home, 'node', join(home, '.my-team/map.mjs'));
+  assert.equal(readFileSync(join(copy, 'map.svg'), 'utf8'), map, 'map.mjs did nothing when started through ~/.my-team');
+});
+
+test('someone else has every skill our rules name, and every skill those lead to', () => {
+  const home = newHome();
+  const copy = download(home);
+  setup(home, copy);
+  const have = [...readdirSync(join(home, '.claude/skills')), ...readdirSync(join(copy, 'agents')).map((name) => name.replace('.md', ''))];
+  const otherThings = ['code-review', 'skill-doctor', 'fast-check', 'file:line'];
+  const files = textIn(copy).filter(({ path }) => /^(AGENTS|other-work|(steps|lessons|agents|skills|kit)\/[^/]*(\/SKILL)?)(\.md)?$/.test(path));
+  assert.ok(files.length > 30);
+  for (const { path, text } of files)
+    for (const [, name] of text.matchAll(/`\/?([a-z0-9]+(?:[-:][a-z0-9]+)+)`/g)) assert.ok(have.includes(name.replace(/^superpowers:/, '')) || otherThings.includes(name), `${path} names ${name}, and someone else doesn't have it. Borrow it with kit/borrow.mjs`);
+  for (const { path, text } of textIn(join(copy, 'borrowed')).filter(({ path }) => path.endsWith('SKILL.md')))
+    for (const [, name] of text.matchAll(/superpowers:([a-z-]+[a-z])/g)) assert.ok(have.includes(name), `borrowed/${path} leads to ${name}, which is missing`);
+  for (const { name, kind } of onTheMap) if (kind === 'borrowed') assert.ok(have.includes(name) || otherThings.includes(name), `${name} is on the map, and someone else doesn't have it`);
+});
+
+test('every borrowed skill says where it is from and has its licence', () => {
+  const sources = JSON.parse(readFileSync(join(team, 'borrowed/sources.json'), 'utf8'));
+  const listed = sources.flatMap((source) => source.skills.map((skill) => ({ ...source, ...skill })));
+  assert.deepEqual(readdirSync(join(team, 'borrowed')).filter((name) => name !== 'sources.json').sort(), listed.map((skill) => skill.name).sort());
+  for (const { name, repo, commit, licence } of listed) {
+    assert.match(commit, /^[0-9a-f]{40}$/, name);
+    assert.match(readFileSync(join(team, 'borrowed', name, 'SKILL.md'), 'utf8'), new RegExp(`^name: ${name}$`, 'm'));
+    assert.ok(readdirSync(join(team, 'borrowed', name)).some((file) => /^licen[cs]e/i.test(file)), `borrowed/${name} has no licence file`);
+    assert.ok(readFileSync(join(team, 'README.md'), 'utf8').includes(`https://github.com/${repo}`), `README.md doesn't thank ${repo} (${licence})`);
+  }
+});
+
+test('a skill they already have is not added a second time', () => {
+  const home = newHome();
+  mkdirSync(join(home, '.claude/skills/humanizer'), { recursive: true });
+  writeFileSync(join(home, '.claude/settings.json'), '{"enabledPlugins":{"superpowers@some-shop":true,"impeccable@some-shop":false}}');
+  assert.equal(setup(home).status, 0);
+  assert.ok(!lstatSync(join(home, '.claude/skills/humanizer')).isSymbolicLink());
+  assert.ok(!existsSync(join(home, '.claude/skills/brainstorming')), 'they have the add-on superpowers');
+  assert.ok(existsSync(join(home, '.claude/skills/impeccable')), 'their add-on impeccable is off');
+  assert.ok(existsSync(join(home, '.agents/skills/brainstorming')), 'Gemini has no Claude add-ons');
+
+  writeFileSync(join(home, '.claude/settings.json'), '{"enabledPlugins":{"impeccable@some-shop":true}}');
+  setup(home);
+  assert.ok(!existsSync(join(home, '.claude/skills/impeccable')), 'their add-on impeccable is on now');
+  assert.ok(existsSync(join(home, '.claude/skills/brainstorming')), 'their add-on superpowers is gone now');
+
+  writeFileSync(join(home, '.claude/settings.json'), '{oops');
+  assert.match(setup(home).stderr, /settings\.json is broken/);
+});
+
+test('their own skills work too, and git leaves them out', () => {
+  const home = newHome();
+  const copy = download(home);
+  mkdirSync(join(copy, 'other-skills/mine'), { recursive: true });
+  writeFileSync(join(copy, 'other-skills/mine/SKILL.md'), '');
+  writeFileSync(join(copy, 'other-skills/about-me.md'), '');
+  assert.equal(setup(home, copy).status, 0);
+  assert.equal(realpathSync(join(home, '.claude/skills/mine')), join(copy, 'other-skills/mine'));
+  assert.ok(!existsSync(join(home, '.claude/skills/about-me.md')));
+  assert.equal(run(home, 'git', '-C', copy, 'status', '--porcelain', 'other-skills').stdout, '');
+});
+
+test('every Claude account gets the rules, and a folder that is not an account is left alone', () => {
+  const home = newHome();
+  for (const folder of ['.claude-work', '.claude-something']) mkdirSync(join(home, folder));
+  writeFileSync(join(home, '.claude-work/.claude.json'), '{}');
+  assert.match(setup(home).stdout, /~\/\.claude, ~\/\.claude-work, Gemini/);
+  assert.equal(realpathSync(join(home, '.claude-work/CLAUDE.md')), join(team, 'AGENTS.md'));
+  assert.deepEqual(readdirSync(join(home, '.claude-something')), []);
+});
+
+test('never replaces their own rules, and the line it suggests makes both work', () => {
+  const home = newHome();
+  const rules = join(home, '.claude/CLAUDE.md');
+  mkdirSync(join(home, '.claude'));
+  writeFileSync(rules, 'mine');
+  const { status, stderr } = setup(home);
+  assert.equal(status, 1);
+  assert.equal(readFileSync(rules, 'utf8'), 'mine');
+  const [line, path] = stderr.match(/@~\/(\S+)/);
+  assert.equal(realpathSync(join(home, path)), join(team, 'AGENTS.md'));
+  writeFileSync(rules, `mine\n${line}\n`);
+  assert.equal(setup(home).status, 0);
+  assert.equal(readFileSync(rules, 'utf8'), `mine\n${line}\n`);
+  assert.ok(setup(home, team, 'undo').stderr.includes(line), 'undo must say which line is left in their file');
+});
+
+test('undo takes out what setup put in, and nothing else', () => {
+  const home = newHome();
+  const copy = download(home);
+  mkdirSync(join(home, '.claude/skills/their-skill'), { recursive: true });
+  mkdirSync(join(home, '.claude-old'));
+  writeFileSync(join(home, '.claude-old/.claude.json'), '{}');
+  symlinkSync(join(copy, 'agents'), join(home, '.claude-old/agents'));
+  mkdirSync(join(home, '.gemini/config/agents'), { recursive: true });
+  writeFileSync(join(home, '.gemini/config/agents/theirs.md'), 'theirs');
+  const before = readdirSync(copy, { recursive: true }).length;
+  assert.equal(setup(home, copy).status, 0);
+
+  assert.equal(setup(home, copy, 'undo').status, 0);
+  const left = readdirSync(home, { recursive: true }).filter((path) => !path.startsWith('code'));
+  assert.deepEqual(left.filter((path) => /\.my-team|CLAUDE|AGENTS|correct|developer/.test(path)), []);
+  assert.ok(!existsSync(join(home, '.claude-old/agents')));
+  assert.ok(existsSync(join(home, '.claude/skills/their-skill')));
+  assert.equal(readFileSync(join(home, '.gemini/config/agents/theirs.md'), 'utf8'), 'theirs');
+  assert.equal(readdirSync(copy, { recursive: true }).length, before, 'undo deleted files of the team itself');
+});
+
+test('repairs its own shortcut after a skill moved, and leaves a broken one that is not ours', () => {
+  const home = newHome();
+  mkdirSync(join(home, '.claude/skills'), { recursive: true });
+  symlinkSync(join(team, 'old-place/how'), join(home, '.claude/skills/how'));
+  assert.equal(setup(home).status, 0);
+  assert.equal(realpathSync(join(home, '.claude/skills/how')), join(team, 'skills/how'));
+
+  const other = newHome();
+  mkdirSync(join(other, '.claude/skills'), { recursive: true });
+  symlinkSync('/not/ours', join(other, '.claude/skills/how'));
+  assert.equal(setup(other).status, 1);
+  assert.equal(readlinkSync(join(other, '.claude/skills/how')), '/not/ours');
+});
+
+test('an agent that may not edit in Claude may not edit in Gemini', () => {
+  const home = newHome();
+  setup(home);
+  const tools = readFileSync(join(home, '.gemini/config/agents/code-reviewer.md'), 'utf8').match(/^tools: (.*)$/m)[1];
+  assert.deepEqual(JSON.parse(tools), ['read_file', 'run_command']);
+});
+
+const filesIn = (folder) => readdirSync(join(team, folder)).map((name) => ({ name, text: readFileSync(join(team, folder, name), 'utf8') }));
+
+test('every step file is short, listed, and every step says how to check it', () => {
+  const rules = readFileSync(join(team, 'AGENTS.md'), 'utf8');
+  const steps = filesIn('steps');
+  for (const { name, text } of steps) {
+    const words = text.split(/\s+/).length;
+    assert.ok(words < 250, `steps/${name} has ${words} words, keep it under 250`);
+    assert.match(text, /^Use when: /m, `steps/${name} doesn't say when to use it`);
+    assert.ok(`${rules}${steps.filter((step) => step.name !== name).map((step) => step.text)}`.includes(`\`steps/${name}\``), `nothing leads to steps/${name}`);
+    for (const step of text.match(/^\d+\. .*$/gm)) assert.ok(/\*Check: .+\*$/.test(step) || step.includes(`"Before you say it's done"`), `no check in steps/${name}: ${step}`);
+  }
+});
+
+test('everything is on the map, and the picture is the newest one', () => {
+  const names = onTheMap.map((item) => item.name);
+  for (const folder of ['steps', 'skills', 'agents'])
+    for (const name of readdirSync(join(team, folder))) assert.ok(names.includes(name.replace('.md', '')), `${folder}/${name} is not on the map. Add it to map.mjs`);
+  assert.equal(readFileSync(join(team, 'map.svg'), 'utf8'), map, 'map.svg is old. Run: node map.mjs');
+});
+
+test('an agent can choose lessons from one line per file, and no file grows too long', () => {
+  for (const { name, text } of filesIn('lessons')) {
+    assert.equal(text.match(/^Read when: .{10,120}$/gm)?.length, 1, `lessons/${name} needs one short "Read when:" line`);
+    const lessons = text.match(/^(- \*\*|\| (?!What went wrong|\||Built|Movement|Ready|Drawings|Design)[A-Z])/gm) ?? [];
+    assert.ok(lessons.length <= 20, `lessons/${name} has ${lessons.length} lessons. Turn one into a check, join two, or split the file`);
+  }
+});
+
+test('the rule file stays short, and every folder, file and own skill it names is there', () => {
+  const rules = readFileSync(join(team, 'AGENTS.md'), 'utf8');
+  const other = readFileSync(join(team, 'other-work.md'), 'utf8');
+  assert.ok(rules.split(/\s+/).length < 1000, `AGENTS.md has ${rules.split(/\s+/).length} words, keep it under 1000`);
+  const everything = [rules, other, ...['steps', 'lessons', 'agents'].flatMap(filesIn).map((file) => file.text)].join('\n');
+  for (const [, path] of everything.matchAll(/`((?:steps|lessons|kit|skills|borrowed|agents)\/[^`<>]*|other-work\.md)`/g)) assert.ok(existsSync(join(team, path)), `${path} is named but missing`);
+  for (const [, path] of readFileSync(join(team, 'README.md'), 'utf8').matchAll(/\]\((?!http|#)([^)]+)\)/g)) assert.ok(existsSync(join(team, path)), `README.md links to ${path}, which is missing`);
+  for (const skill of readdirSync(join(team, 'skills'))) assert.ok(rules.includes(`\`${skill}\``), `${skill} is not in AGENTS.md`);
+  for (const agent of readdirSync(join(team, 'agents'))) assert.ok(other.includes(`\`${agent.replace('.md', '')}\``), `${agent} is not in other-work.md`);
+});

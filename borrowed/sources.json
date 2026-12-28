@@ -1,0 +1,185 @@
+[
+  {
+    "repo": "obra/superpowers",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "licence": "MIT",
+    "addOn": "superpowers",
+    "skills": [
+      {
+        "name": "brainstorming",
+        "path": "skills/brainstorming"
+      },
+      {
+        "name": "executing-plans",
+        "path": "skills/executing-plans"
+      },
+      {
+        "name": "finishing-a-development-branch",
+        "path": "skills/finishing-a-development-branch"
+      },
+      {
+        "name": "requesting-code-review",
+        "path": "skills/requesting-code-review"
+      },
+      {
+        "name": "subagent-driven-development",
+        "path": "skills/subagent-driven-development"
+      },
+      {
+        "name": "systematic-debugging",
+        "path": "skills/systematic-debugging"
+      },
+      {
+        "name": "test-driven-development",
+        "path": "skills/test-driven-development"
+      },
+      {
+        "name": "using-git-worktrees",
+        "path": "skills/using-git-worktrees"
+      },
+      {
+        "name": "verification-before-completion",
+        "path": "skills/verification-before-completion"
+      },
+      {
+        "name": "writing-plans",
+        "path": "skills/writing-plans"
+      }
+    ]
+  },
+  {
+    "repo": "blader/humanizer",
+    "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+    "licence": "MIT",
+    "addOn": "humanizer",
+    "skills": [
+      {
+        "name": "humanizer",
+        "path": "skills/humanizer"
+      }
+    ]
+  },
+  {
+    "repo": "pbakaus/impeccable",
+    "commit": "4216d6b1d942f86182a098b63badabaff4019138",
+    "licence": "Apache 2.0",
+    "addOn": "impeccable",
+    "skills": [
+      {
+        "name": "impeccable",
+        "path": "plugin/skills/impeccable"
+      }
+    ]
+  },
+  {
+    "repo": "anthropics/skills",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "licence": "Apache 2.0",
+    "addOn": "frontend-design",
+    "skills": [
+      {
+        "name": "frontend-design",
+        "path": "skills/frontend-design"
+      }
+    ]
+  },
+  {
+    "repo": "mattpocock/skills",
+    "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+    "licence": "MIT",
+    "changed": "It works without his setup skill: with no tracker given, it asks, or writes local files.",
+    "skills": [
+      {
+        "name": "to-tickets",
+        "path": "skills/engineering/to-tickets"
+      }
+    ]
+  },
+  {
+    "repo": "dietrichgebert/ponytail",
+    "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "licence": "MIT",
+    "addOn": "ponytail",
+    "skills": [
+      {
+        "name": "ponytail-audit",
+        "path": "skills/ponytail-audit"
+      }
+    ]
+  },
+  {
+    "repo": "Leonxlnx/taste-skill",
+    "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+    "licence": "MIT",
+    "addOn": "taste-skill",
+    "skills": [
+      {
+        "name": "taste-copywriting",
+        "path": "skills/taste-copywriting"
+      }
+    ]
+  },
+  {
+    "repo": "addyosmani/agent-skills",
+    "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "performance-optimization",
+        "path": "skills/performance-optimization"
+      },
+      {
+        "name": "security-and-hardening",
+        "path": "skills/security-and-hardening"
+      }
+    ]
+  },
+  {
+    "repo": "vercel-labs/agent-skills",
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "vercel-react-best-practices",
+        "path": "skills/react-best-practices"
+      },
+      {
+        "name": "web-design-guidelines",
+        "path": "skills/web-design-guidelines"
+      }
+    ]
+  },
+  {
+    "repo": "kadajett/agent-nestjs-skills",
+    "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "nestjs-best-practices",
+        "path": "skills/nestjs-best-practices"
+      }
+    ]
+  },
+  {
+    "repo": "currents-dev/playwright-best-practices-skill",
+    "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "playwright-best-practices",
+        "path": "playwright-best-practices"
+      }
+    ]
+  },
+  {
+    "repo": "trailofbits/skills",
+    "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+    "licence": "CC BY-SA 4.0",
+    "skills": [
+      {
+        "name": "supply-chain-risk-auditor",
+        "path": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor"
+      }
+    ]
+  }
+]

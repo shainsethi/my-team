@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "check": "tsc --noEmit && tsc --noEmit -p tests && biome check --error-on-warnings && knip --no-progress && jscpd --silent && npm test --silent",
+    "format": "biome check --write",
+    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/load.mjs --test --test-reporter=dot tests/*.test.mjs",
+    "bugs": "npx -y -p @stryker-mutator/core@10.2.0 stryker run --logLevel warn --mutate",
+    "e2e": "CI=1 expo export --platform web && playwright test",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "jscpd": "5.4.4",
+    "knip": "6.58.0"
+  }
+}

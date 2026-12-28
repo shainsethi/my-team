@@ -1,0 +1,121 @@
+// Connects this folder to every AI on this computer: node setup.mjs. Takes it out again: node setup.mjs undo
+// Run it again after adding an agent or a skill, or after changing an agent. It never replaces a real file.
+import { spawnSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+const team = import.meta.dirname;
+const home = homedir();
+const undo = process.argv[2] === 'undo';
+const problems = [];
+const isThere = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined; // also true for a broken link
+
+// Makes "place" show the file or folder in this team.
+function link(from, place, takeOut = undo) {
+  const real = join(team, from);
+  const at = join(home, place);
+  if (takeOut) {
+    if (isThere(at) && lstatSync(at).isSymbolicLink() && readlinkSync(at) === real) unlinkSync(at);
+    return;
+  }
+  if (existsSync(at) && realpathSync(at) === realpathSync(real)) return;
+  const ourOldLink = isThere(at) && !existsSync(at) && lstatSync(at).isSymbolicLink() && readlinkSync(at).startsWith(`${team}/`);
+  if (ourOldLink) unlinkSync(at);
+  if (isThere(at)) return problems.push(`~/${place} already holds something else. Look at it, move it away, then run this again.`);
+  mkdirSync(dirname(at), { recursive: true });
+  symlinkSync(real, at);
+  console.log(`linked ~/${place}`);
+}
+
+// Gemini has other names for its tools, and a wrong name can make it hang. So it gets its own copy of each agent.
+const MADE = '# Made by my-team/setup.mjs. Change the agent there, not here.';
+const geminiTools = {
+  Read: ['read_file'],
+  Grep: ['run_command'],
+  Glob: ['run_command'],
+  Bash: ['run_command'],
+  Edit: ['edit_file'],
+  Write: ['write_file'],
+  Skill: ['read_file'],
+  WebSearch: ['search_web'],
+  WebFetch: ['search_web'],
+};
+function forGemini(file) {
+  const place = `.gemini/config/agents/${file}`;
+  const at = join(home, place);
+  const [, head, body] = readFileSync(join(team, 'agents', file), 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const field = (name) => head.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
+  const names = field('tools').split(', ');
+  const unknown = names.filter((name) => !geminiTools[name]);
+  if (unknown.length) return problems.push(`agents/${file} uses ${unknown}. Add its Gemini name to setup.mjs.`);
+  const tools = [...new Set(names.flatMap((name) => geminiTools[name]))];
+  const text = `---\n${MADE}\nname: ${field('name')}\ndescription: ${JSON.stringify(field('description'))}\ntools: ${JSON.stringify(tools)}\n---\n${body}`;
+  const old = existsSync(at) ? readFileSync(at, 'utf8') : '';
+  if (undo) {
+    if (old.includes(MADE)) unlinkSync(at);
+    return;
+  }
+  if (old === text) return;
+  if (old && !old.includes(MADE)) return problems.push(`~/${place} was not made by this script, so it was left alone.`);
+  mkdirSync(dirname(at), { recursive: true });
+  writeFileSync(at, text);
+  console.log(`wrote ~/${place}`);
+}
+
+// A lesson nobody reads teaches nothing. The beginner-tester is left out on purpose: it must know nothing about our work.
+for (const file of readdirSync(join(team, 'agents')))
+  if (file !== 'beginner-tester.md' && !readFileSync(join(team, 'agents', file), 'utf8').includes('my-team/lessons/'))
+    problems.push(`agents/${file} never reads the lessons. Add the line about my-team/lessons/ that the other agents have.`);
+
+link('.', '.my-team');
+
+const accounts = ['.claude', ...readdirSync(home).filter((name) => name.startsWith('.claude-') && existsSync(join(home, name, '.claude.json')))];
+const ourRules = '@~/.my-team/AGENTS.md';
+for (const account of accounts) {
+  const rules = join(home, account, 'CLAUDE.md');
+  if (!existsSync(rules) || realpathSync(rules) === join(team, 'AGENTS.md')) link('AGENTS.md', `${account}/CLAUDE.md`);
+  else if (readFileSync(rules, 'utf8').includes(ourRules) === undo)
+    problems.push(undo ? `Take this line out of ~/${account}/CLAUDE.md: ${ourRules}` : `~/${account}/CLAUDE.md is your own file, so it was left alone. To use both, add this line to it: ${ourRules}`);
+  if (undo) link('agents', `${account}/agents`);
+}
+link('AGENTS.md', '.gemini/config/AGENTS.md');
+for (const file of readdirSync(join(team, 'agents'))) {
+  forGemini(file);
+  for (const account of accounts) link(`agents/${file}`, `${account}/agents/${file}`);
+}
+const places = [...accounts, '.agents'];
+for (const folder of ['skills', 'other-skills'].filter((name) => existsSync(join(team, name))))
+  for (const skill of readdirSync(join(team, folder)).filter((name) => existsSync(join(team, folder, name, 'SKILL.md'))))
+    for (const place of places) link(`${folder}/${skill}`, `${place}/skills/${skill}`);
+
+// Other people's skills. Someone may have one already, by itself or as an add-on, and a second copy only takes up room.
+function addOnsOf(place) {
+  const file = join(home, place, 'settings.json');
+  if (!existsSync(file)) return [];
+  try {
+    const { enabledPlugins = {} } = JSON.parse(readFileSync(file, 'utf8'));
+    return Object.keys(enabledPlugins).filter((name) => enabledPlugins[name]).map((name) => name.split('@')[0]);
+  } catch {
+    problems.push(`~/${place}/settings.json is broken, so its add-ons could not be read. Fix it, then run this again.`);
+    return [];
+  }
+}
+const sources = JSON.parse(readFileSync(join(team, 'borrowed/sources.json'), 'utf8'));
+for (const place of places) {
+  const addOns = addOnsOf(place);
+  for (const { addOn, skills } of sources)
+    for (const { name } of skills) {
+      const at = `${place}/skills/${name}`;
+      if (addOns.includes(addOn)) link(`borrowed/${name}`, at, true);
+      else if (undo || !existsSync(join(home, at))) link(`borrowed/${name}`, at);
+    }
+}
+
+if (existsSync(join(team, '.git'))) spawnSync('git', ['-C', team, 'config', 'core.hooksPath', '.githooks']);
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(`${undo ? 'Taken out of' : 'These now read my-team'}: ${accounts.map((name) => `~/${name}`).join(', ')}, Gemini.`);

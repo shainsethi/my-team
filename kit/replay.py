@@ -1,0 +1,93 @@
+"""When I say something, does the right skill or file open? Sends real messages to Claude in their real folders, read-only.
+
+python3 -I replay.py messages.md             every message once
+python3 -I replay.py messages.md readme 3    only messages with this word, three times
+python3 -I replay.py test                    offline self-check
+
+messages.md has a table: | what I said | folder | what should open |
+The last cell is part of a name, like "humanizer" or "fix-bug", several with "or" between them, or "nothing".
+A run stops when the right thing opens. Use it after changing AGENTS.md or the description of a skill.
+"""
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+LOOK = ["Skill", "Read", "Glob", "Grep", *(f"Bash({c} *)" for c in ("cat", "grep", "head", "ls", "git log", "git status"))]
+WRITE = ("Write", "Edit", "NotebookEdit")
+MOST_STEPS = 40
+STEPS_FOR_NOTHING = 6
+
+
+def messages(text):
+    table = [[cell.strip() for cell in line.strip("| ").split("|")] for line in text.splitlines() if line.startswith("|")]
+    return table[2:]
+
+
+def judge(events, want):
+    """Reads until the answer is known. Gives back yes or no, and what was opened."""
+    opened, steps = [], 0
+    for event in events:
+        for block in event["message"]["content"] if event["type"] == "assistant" else []:
+            if block["type"] != "tool_use":
+                continue
+            steps += 1
+            used = json.dumps(block["input"])
+            if block["name"] == "Skill" or "my-team/" in used:
+                opened.append(block["input"].get("skill") or used)
+                if want == "nothing" and block["name"] == "Skill":
+                    return False, opened
+                if any(name in opened[-1] for name in want.split(" or ")):
+                    return True, opened
+            if block["name"] in WRITE or steps == MOST_STEPS:
+                return want == "nothing", opened
+            if want == "nothing" and steps == STEPS_FOR_NOTHING:
+                return True, opened
+        if event["type"] == "result":
+            break
+    return want == "nothing", opened
+
+
+def send(message):
+    say, folder, want = message
+    env = {name: value for name, value in os.environ.items() if not name.startswith("CLAUDE") or name == "CLAUDE_CONFIG_DIR"}
+    command = ["claude", "-p", say, "--output-format", "stream-json", "--verbose", "--strict-mcp-config",
+               "--permission-mode", "dontAsk", "--allowedTools", ",".join(LOOK), "--no-session-persistence"]
+    with subprocess.Popen(command, cwd=Path(folder).expanduser(), env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as claude:
+        answer = judge(map(json.loads, claude.stdout), want)
+        claude.kill()
+    return answer
+
+
+def test():
+    def used(name, **given):
+        return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": given}]}}
+    rules, skill, write = used("Read", file_path="/x/my-team/steps/fix-bug.md"), used("Skill", skill="humanizer:humanizer"), used("Write", file_path="README.md")
+    assert judge([rules], "fix-bug")[0]
+    assert judge([used("Read", file_path="/x/app/fix-bug.md")], "fix-bug")[0] is False, "a file of the app is not ours"
+    assert judge([skill, write], "how or humanizer")[0]
+    assert judge([write, skill], "humanizer")[0] is False, "too late: it was already writing"
+    assert judge([rules, write], "nothing")[0]
+    assert judge([skill], "nothing")[0] is False
+    assert messages("text\n| a | b | c |\n|---|---|---|\n| say | ~ | how |\n") == [["say", "~", "how"]]
+    print("ok")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    if sys.argv[1] == "test":
+        sys.exit(test())
+    word, times = (sys.argv[2:] + ["", "1"][len(sys.argv) - 2:])[:2]
+    chosen = [m for m in messages(Path(sys.argv[1]).expanduser().read_text()) if word in " ".join(m)]
+    with ThreadPoolExecutor(4) as pool:
+        answers = list(pool.map(send, [m for m in chosen for _ in range(int(times))]))
+    for i, (say, _, want) in enumerate(chosen):
+        runs = answers[i * int(times):(i + 1) * int(times)]
+        print(f"{sum(right for right, _ in runs)} of {len(runs)}  {want:32} {say[:70]}")
+        for right, opened in runs:
+            if not right:
+                print("          opened instead:", ", ".join(o[:90] for o in opened) or "nothing")

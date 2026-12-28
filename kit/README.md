@@ -8,7 +8,7 @@ The `bug-hunt` skill says when to use what.
 
 ## Does the right skill open?
 
-`python3 -I ~/.my-team/kit/replay.py messages.md` sends real messages to Claude in their real folders and shows what opened. It can't change anything there. Run it after changing `AGENTS.md` or a skill's description. It uses the Claude limit, and stops each message as soon as the right thing opens.
+`python3 -I ~/.my-team/kit/replay.py messages.md` sends real messages to Claude in their real folders and shows what opened. It can't change anything there. Run it for the one message that opened the wrong thing, by adding a word from it. It uses the Claude limit, and stops each message as soon as the right thing opens.
 
 To see which skills cost room and are never used, type `/skill-doctor` in Claude.
 

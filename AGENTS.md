@@ -55,7 +55,7 @@ A question, or a tiny change like a word or a colour, needs no step file. "I'm l
 4. Open the changed screen or run the real thing.
 5. Read your whole diff once as a strict reviewer, and take out anything the request didn't need.
 
-Then say what changed, what you ran, and what you couldn't check.
+Then say what changed, what you ran, and what you couldn't check. Extra testing only when I ask: it costs tokens.
 
 ## Coding skills
 Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Its name can start with an add-on, like `superpowers:brainstorming`: that is the same skill. Can't run one? Open its file in `skills/` or `borrowed/` and follow it.

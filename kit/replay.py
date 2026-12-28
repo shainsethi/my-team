@@ -6,7 +6,7 @@ python3 -I replay.py test                    offline self-check
 
 messages.md has a table: | what I said | folder | what should open |
 The last cell is part of a name, like "humanizer" or "fix-bug", several with "or" between them, or "nothing".
-A run stops when the right thing opens. Use it after changing AGENTS.md or the description of a skill.
+A run stops when the right thing opens. Use it for the message that opened the wrong thing, after you changed the rule for it.
 """
 import json
 import os

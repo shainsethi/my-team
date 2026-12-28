@@ -1,2 +1,4 @@
 #!/bin/sh
-exec node "$(dirname "$(readlink -f "$0")")/uitest.mjs" "$@"
+here="$(dirname "$(readlink -f "$0")")"
+[ -d "$here/node_modules/playwright-core" ] || (cd "$here" && npm install --no-package-lock --no-audit --no-fund >&2) || exit 1
+exec node "$here/uitest.mjs" "$@"

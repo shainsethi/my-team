@@ -33,7 +33,7 @@ async function start() {
   mkdirSync(shots, { recursive: true });
   const [w, h] = (more.find((m) => /^\d+x\d+$/.test(m)) ?? "390x664").split("x").map(Number);
   const cache = join(homedir(), ".cache/ms-playwright");
-  const newest = readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell-")).sort((a, b) => b.split("-")[1] - a.split("-")[1])[0];
+  const newest = (existsSync(cache) ? readdirSync(cache) : []).filter((d) => d.startsWith("chromium_headless_shell-")).sort((a, b) => b.split("-")[1] - a.split("-")[1])[0];
   if (!newest) throw new Error("No test browser found. Run: npx playwright install chromium");
   const folder = join(cache, newest), exe = readdirSync(folder, { recursive: true }).find((f) => f.endsWith("chrome-headless-shell"));
   const child = spawn(join(folder, exe), ["--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1", `--user-data-dir=${join(home, "profile")}`, `--window-size=${w},${h}`, "about:blank"], { detached: true, stdio: "ignore" });

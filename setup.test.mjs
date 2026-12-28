@@ -174,6 +174,18 @@ test('repairs its own shortcut after a skill moved, and leaves a broken one that
   assert.equal(readlinkSync(join(other, '.claude/skills/how')), '/not/ours');
 });
 
+test('the pretend phone gets its one package the first time, and says how to get a browser', () => {
+  const home = newHome();
+  const copy = download(home);
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'npm'), '#!/bin/sh\necho asked >> "$HOME/npm"\nmkdir -p node_modules/playwright-core && echo "export const chromium = {}" > node_modules/playwright-core/index.mjs && echo \'{"exports":"./index.mjs"}\' > node_modules/playwright-core/package.json\n', { mode: 0o755 });
+  const phone = (...args) => spawnSync(join(copy, 'tools/uitest/uitest'), args, { env: { ...withoutGit, HOME: home, TMPDIR: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
+  assert.match(phone().stdout, /uitest <tester> <command>/);
+  assert.match(phone('anna', 'open', 'http://localhost:1').stdout, /No test browser found. Run: npx playwright install chromium/);
+  assert.equal(readFileSync(join(home, 'npm'), 'utf8'), 'asked\n');
+});
+
 test('an agent that may not edit in Claude may not edit in Gemini', () => {
   const home = newHome();
   setup(home);

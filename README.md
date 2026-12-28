@@ -76,7 +76,7 @@ My rules use these skills from other people, so they come with it, each with its
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen | `humanizer` | MIT |
 | [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | `impeccable` and its five agents. It downloads a program from its author the first time | Apache 2.0 |
 | [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | Apache 2.0 |
-| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets`, changed a little so it works alone | MIT |
+| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets`, changed a little so it works alone, and `teach` | MIT |
 | [ponytail](https://github.com/dietrichgebert/ponytail) by Dietrich Gebert | `ponytail-audit` | MIT |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx | `taste-copywriting` | MIT |
 | [Addy Osmani](https://github.com/addyosmani/agent-skills) | `security-and-hardening`, `performance-optimization` | MIT |

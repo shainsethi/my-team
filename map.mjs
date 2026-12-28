@@ -10,7 +10,7 @@ const agent = (name, says) => ({ kind: 'agent', name, says });
 const stages = [
   { title: 'Plan', color: '#f5c542', groups: [
     { title: 'Understand the wish', chain: [skill('in-your-own-words', 'say it back first'), skill('reframe', 'find the right words'), borrowed('brainstorming', 'no clear plan yet'), borrowed('to-tickets', 'I type it: cuts up a big plan')] },
-    { title: 'Learn the code', chain: [skill('how', 'teach me how and why')] },
+    { title: 'Learn the code', chain: [skill('how', 'teach me how and why'), borrowed('teach', 'I type it: a course over weeks')] },
   ] },
   { title: 'Design', color: '#b197fc', groups: [
     { title: 'Start something new', chain: [step('new-app', 'tools and first version')] },

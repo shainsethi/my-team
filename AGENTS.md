@@ -72,7 +72,7 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 | you did this again, fix it for future apps too | `correct` |
 | building anything bigger than a small change; I'm lost, what did you build, AI slop | `follow-along` |
 | teach me this, how does it work, why was it built, where should this go | `how` |
-| a plan too big for one chat | ask me to type `/to-tickets`, you can't start it |
+| a plan too big for one chat; learn a topic over weeks | ask me to type `/to-tickets`; `/teach` |
 | teach me the right words, what is this called, make my prompt better | `reframe` |
 | only say back what I want | `in-your-own-words` |
 

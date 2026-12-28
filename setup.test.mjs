@@ -21,8 +21,6 @@ function download(home, place = 'code/any-name') {
   run(home, 'git', 'init', '-q', copy);
   return copy;
 }
-const wordsFile = join(team, 'other-skills/private-words.txt');
-const privateWords = existsSync(wordsFile) ? readFileSync(wordsFile, 'utf8').trim().split('\n') : [];
 const textIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile() && /\.(md|mjs|py|sh|json)$/.test(file.name)).map((file) => ({ path: relative(folder, join(file.parentPath, file.name)), text: readFileSync(join(file.parentPath, file.name), 'utf8') }));
 
 test('links everything, and a second run changes nothing', () => {
@@ -47,7 +45,6 @@ test('works on a computer that is not ours, from any folder', () => {
   assert.ok(!existsSync(join(copy, 'other-skills')), 'git gives away other-skills');
   for (const { path, text } of textIn(copy).filter(({ path }) => !/^(borrowed\/|\.git\/|setup\.test)/.test(path))) {
     assert.doesNotMatch(text, /~\/Notes|Workspace\/personal|\/home\/[a-z]/, `${path} has a path that is only right on one computer`);
-    for (const word of privateWords) assert.doesNotMatch(text, new RegExp(`\\b${word}\\b`, 'i'), `${path} has "${word}" in it, which is in other-skills/private-words.txt`);
     for (const [, named] of text.matchAll(/~\/\.my-team\/([\w./-]*\w)/g)) assert.ok(named.startsWith('other-skills') || existsSync(join(home, '.my-team', named)), `${path} names ${named}, which is missing`);
   }
 
@@ -116,6 +113,28 @@ test('their own skills work too, and git leaves them out', () => {
   assert.equal(realpathSync(join(home, '.claude/skills/mine')), join(copy, 'other-skills/mine'));
   assert.ok(!existsSync(join(home, '.claude/skills/about-me.md')));
   assert.equal(run(home, 'git', '-C', copy, 'status', '--porcelain', 'other-skills').stdout, '');
+});
+
+test('a private word never gets into a commit, also when it is only gone from the disk', () => {
+  const home = newHome();
+  const copy = download(home);
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  for (const name of ['gitleaks', 'node']) writeFileSync(join(bin, name), '#!/bin/sh\n', { mode: 0o755 });
+  const git = (...args) => spawnSync('git', ['-C', copy, '-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'core.hooksPath=.githooks', ...args], { env: { ...withoutGit, HOME: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' });
+  mkdirSync(join(copy, 'other-skills'));
+  const word = ['zebra', 'fish'].join(''); // written out, this file would have the word in it too
+  writeFileSync(join(copy, 'other-skills/private-words.txt'), `${word}\n`);
+  git('add', '-A');
+  assert.equal(git('commit', '-qm', 'clean').status, 0);
+  const file = join(copy, 'tools/uitest/uitest');
+  const clean = readFileSync(file, 'utf8');
+  writeFileSync(file, `${clean}# for the ${word.toUpperCase()} client\n`);
+  git('add', '-A');
+  writeFileSync(file, clean);
+  const { status, stdout, stderr } = git('commit', '-qm', 'oops');
+  assert.notEqual(status, 0, 'the word is in the commit');
+  assert.match(stdout + stderr, /tools\/uitest\/uitest/, 'it must say where the word is');
 });
 
 test('every Claude account gets the rules, and a folder that is not an account is left alone', () => {

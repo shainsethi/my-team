@@ -1,3 +1,8 @@
 #!/bin/sh
-# Before each commit: look for passwords and keys, and check that setup.mjs still works.
-gitleaks git --staged --no-banner --redact && node --test --test-reporter=dot setup.test.mjs
+# Before each commit: look for passwords, keys and private words in what will be saved, and check that setup.mjs still works.
+gitleaks git --staged --no-banner --redact || exit 1
+if git grep --cached -nwiFf other-skills/private-words.txt -- . ':!borrowed' 2>/dev/null; then
+  echo "Take these words out first. They are in other-skills/private-words.txt."
+  exit 1
+fi
+node --test --test-reporter=dot setup.test.mjs

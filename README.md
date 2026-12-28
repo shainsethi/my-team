@@ -74,7 +74,7 @@ My rules use these skills from other people, so they come with it, each with its
 |---|---|---|
 | [superpowers](https://github.com/obra/superpowers) by Jesse Vincent | `brainstorming`, `systematic-debugging`, `test-driven-development`, `writing-plans`, and six that these lead to | MIT |
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen | `humanizer` | MIT |
-| [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | `impeccable`, which downloads a program from its author the first time | Apache 2.0 |
+| [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | `impeccable` and its five agents. It downloads a program from its author the first time | Apache 2.0 |
 | [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | Apache 2.0 |
 | [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets`, changed a little so it works alone | MIT |
 | [ponytail](https://github.com/dietrichgebert/ponytail) by Dietrich Gebert | `ponytail-audit` | MIT |

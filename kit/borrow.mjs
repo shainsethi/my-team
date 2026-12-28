@@ -24,7 +24,7 @@ for (const source of sources) {
   };
   git('init', '-q');
   git('remote', 'add', 'origin', `https://github.com/${source.repo}.git`);
-  git('sparse-checkout', 'set', '--no-cone', '/LICEN*', '/NOTICE*', ...source.skills.map((skill) => `/${skill.path}/`));
+  git('sparse-checkout', 'set', '--no-cone', '/LICEN*', '/NOTICE*', ...[...source.skills.map((skill) => skill.path), source.agents].filter(Boolean).map((path) => `/${path}/`));
   git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', newest ? 'HEAD' : source.commit);
   git('checkout', '-q', 'FETCH_HEAD');
   source.commit = git('rev-parse', 'HEAD');
@@ -37,6 +37,7 @@ for (const source of sources) {
     if (!legal(place).length)
       writeFileSync(join(place, 'LICENSE-NOTE.md'), `The author gives this out under ${source.licence}. That is written in the skill's header or in the README of https://github.com/${source.repo}, which had no licence file at commit ${source.commit}.\n`);
   }
+  if (source.agents) cpSync(join(copy, source.agents), join(borrowed, source.skills[0].name, 'agents'), { recursive: true });
   rmSync(copy, { recursive: true });
   console.log(`${source.repo}: ${source.skills.map((skill) => skill.name).join(', ')}`);
 }

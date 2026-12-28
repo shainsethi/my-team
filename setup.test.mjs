@@ -40,7 +40,7 @@ test('works on a computer that is not ours, from any folder', () => {
   const done = setup(home, copy);
   assert.equal(done.status, 0, done.stderr);
   assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(copy, 'AGENTS.md'));
-  assert.deepEqual(readdirSync(join(home, '.claude/agents')), readdirSync(join(team, 'agents')));
+  assert.deepEqual(readdirSync(join(home, '.claude/agents')).sort(), [...readdirSync(join(team, 'agents')), ...readdirSync(join(team, 'borrowed/impeccable/agents'))].sort());
   assert.deepEqual(readdirSync(home).filter((name) => name.startsWith('.claude')), ['.claude']);
   assert.equal(run(home, 'git', '-C', copy, 'config', 'core.hooksPath').stdout, '.githooks\n');
 
@@ -68,6 +68,9 @@ test('someone else has every skill our rules name, and every skill those lead to
     for (const [, name] of text.matchAll(/`\/?([a-z0-9]+(?:[-:][a-z0-9]+)+)`/g)) assert.ok(have.includes(name.replace(/^superpowers:/, '')) || otherThings.includes(name), `${path} names ${name}, and someone else doesn't have it. Borrow it with kit/borrow.mjs`);
   for (const { path, text } of textIn(join(copy, 'borrowed')).filter(({ path }) => path.endsWith('SKILL.md')))
     for (const [, name] of text.matchAll(/superpowers:([a-z-]+[a-z])/g)) assert.ok(have.includes(name), `borrowed/${path} leads to ${name}, which is missing`);
+  const agents = [...readdirSync(join(home, '.claude/agents')).map((name) => name.replace('.md', '')), 'general-purpose'];
+  for (const { path, text } of textIn(join(copy, 'borrowed')))
+    for (const [, name] of text.matchAll(/(?:spawn|delegate)[^.]{0,110}?`([a-z]+(?:-[a-z]+)+)`/gi)) assert.ok(agents.includes(name) || have.includes(name), `borrowed/${path} starts the agent ${name}, which is missing`);
   for (const { name, kind } of onTheMap) if (kind === 'borrowed') assert.ok(have.includes(name) || otherThings.includes(name), `${name} is on the map, and someone else doesn't have it`);
 });
 
@@ -96,6 +99,7 @@ test('a skill they already have is not added a second time', () => {
   writeFileSync(join(home, '.claude/settings.json'), '{"enabledPlugins":{"impeccable@some-shop":true}}');
   setup(home);
   assert.ok(!existsSync(join(home, '.claude/skills/impeccable')), 'their add-on impeccable is on now');
+  assert.ok(!existsSync(join(home, '.claude/agents/impeccable-documenter.md')), 'the add-on brings its own agents');
   assert.ok(existsSync(join(home, '.claude/skills/brainstorming')), 'their add-on superpowers is gone now');
 
   writeFileSync(join(home, '.claude/settings.json'), '{oops');
@@ -150,11 +154,13 @@ test('undo takes out what setup put in, and nothing else', () => {
   writeFileSync(join(home, '.gemini/config/agents/theirs.md'), 'theirs');
   const before = readdirSync(copy, { recursive: true }).length;
   assert.equal(setup(home, copy).status, 0);
+  assert.equal(readdirSync(copy, { recursive: true }).length, before, 'setup put files into the team itself');
+  assert.ok(existsSync(join(home, '.claude-old/agents/developer.md')));
 
   assert.equal(setup(home, copy, 'undo').status, 0);
   const left = readdirSync(home, { recursive: true }).filter((path) => !path.startsWith('code'));
-  assert.deepEqual(left.filter((path) => /\.my-team|CLAUDE|AGENTS|correct|developer/.test(path)), []);
-  assert.ok(!existsSync(join(home, '.claude-old/agents')));
+  assert.deepEqual(left.filter((path) => /\.my-team|CLAUDE|AGENTS|correct|developer|impeccable/.test(path)), []);
+  assert.deepEqual(readdirSync(join(home, '.claude-old/agents')), []);
   assert.ok(existsSync(join(home, '.claude/skills/their-skill')));
   assert.equal(readFileSync(join(home, '.gemini/config/agents/theirs.md'), 'utf8'), 'theirs');
   assert.equal(readdirSync(copy, { recursive: true }).length, before, 'undo deleted files of the team itself');

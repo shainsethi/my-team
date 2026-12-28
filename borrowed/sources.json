@@ -64,6 +64,7 @@
     "commit": "4216d6b1d942f86182a098b63badabaff4019138",
     "licence": "Apache 2.0",
     "addOn": "impeccable",
+    "agents": "plugin/agents",
     "skills": [
       {
         "name": "impeccable",

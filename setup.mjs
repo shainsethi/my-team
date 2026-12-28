@@ -77,7 +77,7 @@ for (const account of accounts) {
   if (!existsSync(rules) || realpathSync(rules) === join(team, 'AGENTS.md')) link('AGENTS.md', `${account}/CLAUDE.md`);
   else if (readFileSync(rules, 'utf8').includes(ourRules) === undo)
     problems.push(undo ? `Take this line out of ~/${account}/CLAUDE.md: ${ourRules}` : `~/${account}/CLAUDE.md is your own file, so it was left alone. To use both, add this line to it: ${ourRules}`);
-  if (undo) link('agents', `${account}/agents`);
+  link('agents', `${account}/agents`, true); // an older setup linked the whole folder, and then their own agents would land in this one
 }
 link('AGENTS.md', '.gemini/config/AGENTS.md');
 for (const file of readdirSync(join(team, 'agents'))) {
@@ -104,12 +104,15 @@ function addOnsOf(place) {
 const sources = JSON.parse(readFileSync(join(team, 'borrowed/sources.json'), 'utf8'));
 for (const place of places) {
   const addOns = addOnsOf(place);
-  for (const { addOn, skills } of sources)
-    for (const { name } of skills) {
-      const at = `${place}/skills/${name}`;
-      if (addOns.includes(addOn)) link(`borrowed/${name}`, at, true);
-      else if (undo || !existsSync(join(home, at))) link(`borrowed/${name}`, at);
-    }
+  for (const { addOn, skills, agents } of sources) {
+    const borrow = (from, at) => {
+      if (addOns.includes(addOn)) link(from, at, true);
+      else if (undo || !existsSync(join(home, at))) link(from, at);
+    };
+    for (const { name } of skills) borrow(`borrowed/${name}`, `${place}/skills/${name}`);
+    const agentsIn = `borrowed/${skills[0].name}/agents`;
+    if (agents && accounts.includes(place)) for (const file of readdirSync(join(team, agentsIn))) borrow(`${agentsIn}/${file}`, `${place}/agents/${file}`);
+  }
 }
 
 if (existsSync(join(team, '.git'))) spawnSync('git', ['-C', team, 'config', 'core.hooksPath', '.githooks']);

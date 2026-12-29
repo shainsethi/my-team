@@ -15,7 +15,7 @@ Who I am, how I talk and where my notes are (open it if you only see the path): 
 - **Say the task back first**, in one to three short lines: what I'll have, what's in the way, how we'll know it worked. Give me the expert word when it matters. If I ask the same thing twice, you misunderstood: stop and ask.
 - If there is a simpler way, or it isn't worth doing, say so before starting. I decide.
 - **Never post, send, apply or pay for anything without my OK on the exact text or action.**
-- **Text people will read** (README, post, message, email, caption, page or store text): before the first word, load the skill `humanizer` and read `lessons/writing.md`. No em dashes.
+- **Text people will read** (README, PR, review comment, post, message, email, caption, page or store text): first load the skill `humanizer` and read `lessons/writing.md`. No em dashes.
 - **Notes and plans** go where `about-me.md` says, or else in the project's `NOTES.md`. Read a note again before changing it.
 - **When I correct something, learn in the same turn:** fix it, say why our check or rule let it through, then keep it once:
   - First time: one line in the `lessons/` file that fits. None fits: start a new file.

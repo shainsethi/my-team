@@ -43,7 +43,7 @@ Anything public gets a fresh reader **before I see it and before it goes live**.
 Then stop. Don't polish what passed.
 
 ## Agent team
-Ready-made, in `agents/`, for any project. Don't write a new agent or a long brief. Give it only what it can't know: the folder, the address, the goal, what changed, what's decided.
+Ready-made, in `agents/`, for any project. Your AI has no agent with that name? Start a helper and tell it to read `~/.my-team/agents/<name>.md` first and follow it. The `tools:` line says what it may do: without Edit there, it never changes a file. Don't write a new agent or a long brief. Give it only what it can't know: the folder, the address, the goal, what changed, what's decided.
 
 | I say something like | Agent |
 |---|---|

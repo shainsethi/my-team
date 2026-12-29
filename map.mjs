@@ -55,6 +55,7 @@ const sections = [
     skill('follow-along', 'I am lost: smaller, with a drawing'),
     skill('reframe', 'I am lost: teach me the word'),
     rule('one job per chat', 'handover note, new chat'),
+    skill('handoff', 'go on in another AI'),
     rule('Read when', 'open 1 or 2 lessons'),
     rule('smallest change', 'nothing extra'),
     rule('no comments', 'the code says it'),

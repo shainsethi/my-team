@@ -1,6 +1,6 @@
 # My team
 
-I use a few Claude accounts and Gemini, and I want them all to work the same way. So they all read this folder: the steps for each kind of job, the checks they have to pass, and the mistakes I already corrected. After the setup, yours read it too.
+I use a few Claude accounts, Codex, Gemini and Kiro, and I want them all to work the same way. So they all read this folder: the steps for each kind of job, the checks they have to pass, and the mistakes I already corrected. After the setup, yours read it too.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
@@ -46,6 +46,7 @@ I use a few Claude accounts and Gemini, and I want them all to work the same way
 |  | [follow-along](skills/follow-along) | I am lost: smaller, with a drawing | skill |
 |  | [reframe](skills/reframe) | I am lost: teach me the word | skill |
 |  | one job per chat | handover note, new chat | rule |
+|  | [handoff](skills/handoff) | go on in another AI | skill |
 |  | Read when | open 1 or 2 lessons | rule |
 |  | smallest change | nothing extra | rule |
 |  | no comments | the code says it | rule |
@@ -105,7 +106,7 @@ Partly. This is from 28 December 2026, on the third day of using it:
 
 You need [Node](https://nodejs.org) 22 or newer, git, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for passwords before each commit in this folder. So far I only tried it on Linux. The pretend phone that some agents test with only works there.
 
-After the setup, every Claude and Gemini chat on your computer follows these rules, so read [`AGENTS.md`](AGENTS.md) first and change what you don't agree with.
+After the setup, every Claude, Codex, Gemini and Kiro chat on your computer follows these rules, so read [`AGENTS.md`](AGENTS.md) first and change what you don't agree with.
 
 ```bash
 git clone https://github.com/shainsethi/my-team.git
@@ -113,7 +114,7 @@ cd my-team
 node setup.mjs
 ```
 
-It prints which accounts it connected. If one is missing, set `CLAUDE_CONFIG_DIR` to its folder and run it again. It never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add to it. `node setup.mjs undo` takes everything out again.
+It prints what it connected. If a Claude account is missing, set `CLAUDE_CONFIG_DIR` to its folder and run it again. It never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add to it. `node setup.mjs undo` takes everything out again.
 
 Then make a folder called `other-skills` in here. Git leaves it out, so it never gets into a commit. Your AI does read it, so keep passwords out of it. Put an `about-me.md` in it with who you are, how you like your answers and where your notes are. Your own skills can go in there too. Run the setup again after adding one.
 

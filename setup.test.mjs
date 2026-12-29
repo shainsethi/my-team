@@ -1,7 +1,7 @@
 // node --test. Tries setup.mjs and the scripts in kit/ in an empty pretend home folder.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
@@ -31,6 +31,8 @@ function commit(home, folder) {
   for (const command of [['init', '-q'], ['add', '-A'], ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'saved']]) run(home, 'git', '-C', folder, ...command);
 }
 const setup = (home, folder = copyOfOurs, ...more) => run(home, 'node', join(folder, 'setup.mjs'), ...more);
+const goodNote = ['Goal', 'Done', 'Half done', 'Decided', "Failed, don't retry", 'Next', 'Left', 'Needs my yes', 'Talk to me'].map((label) => `${label}: x`).join('\n');
+const handOff = (home, project, note, copy = copyOfOurs) => spawnSync('node', [join(copy, 'skills/handoff/save.mjs'), 'Codex', project], { env: { ...clean, HOME: home, XDG_STATE_HOME: '' }, input: note, encoding: 'utf8' });
 const textIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((file) => file.isFile() && /\.(md|mjs|py|sh|json)$/.test(file.name)).map((file) => ({ path: relative(folder, join(file.parentPath, file.name)), text: readFileSync(join(file.parentPath, file.name), 'utf8') }));
 
 test('links everything, and a second run changes nothing', () => {
@@ -156,6 +158,60 @@ test('every Claude account gets the rules, and a folder that is not an account i
   assert.match(setup(home).stdout, /~\/\.claude, ~\/\.claude-work, Gemini/);
   assert.equal(realpathSync(join(home, '.claude-work/CLAUDE.md')), join(copyOfOurs, 'AGENTS.md'));
   assert.deepEqual(readdirSync(join(home, '.claude-something')), []);
+});
+
+test('Codex and Kiro get the rules and skills when they are installed, and undo takes them out', () => {
+  const home = newHome();
+  for (const folder of ['.codex', '.kiro']) mkdirSync(join(home, folder));
+  assert.match(setup(home).stdout, /~\/\.claude, Gemini, Codex, Kiro\./);
+  const rules = ['.codex/AGENTS.md', '.kiro/steering/AGENTS.md'].map((place) => join(home, place));
+  assert.equal(realpathSync(join(home, '.kiro/skills/handoff')), join(copyOfOurs, 'skills/handoff'));
+  for (const place of rules) assert.equal(realpathSync(place), join(copyOfOurs, 'AGENTS.md'));
+  assert.equal(setup(home, copyOfOurs, 'undo').status, 0);
+  for (const place of [...rules, join(home, '.kiro/skills/handoff')]) assert.ok(!existsSync(place));
+});
+
+test('a handoff note is saved with the git facts, for its owner only', () => {
+  const home = newHome();
+  const project = join(home, "it's mine");
+  writeIn(project, { 'a.txt': '1' });
+  commit(home, project);
+  writeIn(project, { 'b.txt': '2' });
+  const { status, stdout, stderr } = handOff(home, project, goodNote);
+  assert.equal(status, 0, stderr);
+  const file = stdout.match(/^Saved: (.+)$/m)[1];
+  const saved = readFileSync(file, 'utf8');
+  assert.match(saved, /^Continue this work, moved from Codex at .+\nFolder: .+it's mine\nGit: branch \w+, last commit \w+ "saved"\. Changed, not committed: \?\? b\.txt\nGoal: /);
+  assert.match(saved, /do the one step under Next\. Show me the result and stop/, 'without it, Kiro went on and did every step that was left');
+  assert.equal(statSync(file).mode & 0o777, 0o600);
+  writeIn(home, { 'bin/codex': '#!/bin/sh\npwd; printf %s "$1"' });
+  const shown = spawnSync('sh', ['-c', stdout.match(/^cd .+$/m)[0]], { env: { ...clean, HOME: home, PATH: `${home}/bin:${process.env.PATH}` }, encoding: 'utf8' });
+  assert.equal(shown.stdout, `${project}\n${saved.trimEnd()}`, 'the command must open the project and give the whole note');
+});
+
+test('a handoff note with something missing or private is not saved', () => {
+  const home = newHome();
+  const copy = download(home);
+  const secretWord = ['zebra', 'fish'].join('');
+  writeIn(copy, { 'other-skills/never-hand-off.txt': `${secretWord}\n` });
+  const project = join(home, 'project');
+  const secretProject = join(home, secretWord);
+  for (const folder of [project, secretProject]) mkdirSync(folder);
+  const refused = (note, why, place = project) => {
+    const { status, stderr } = handOff(home, place, note, copy);
+    assert.equal(status, 1, `saved: ${why}`);
+    assert.match(stderr, why);
+  };
+  refused('', /"Goal:" is missing/);
+  refused(goodNote.replace('Decided: x', 'Decided:'), /"Decided:" is missing or empty/);
+  refused(goodNote.replace('Done: x', 'Done: ask someone@example.com'), /email address/);
+  refused(goodNote.replace('Done: x', `Done: ${['ghp', 'a'.repeat(36)].join('_')}`), /key or token/);
+  refused(goodNote.replace('Done: x', 'Done: postgres://me:secret@host/db'), /password in a link/);
+  refused(goodNote.replace('Done: x', `Done: like ${secretWord.toUpperCase()}`), /never shares/);
+  refused(goodNote, /never shares/, secretProject);
+  refused(goodNote.replace('Done: x', `Done: ${'word '.repeat(700)}`), /most is 600/);
+  refused(goodNote, /not a folder/, join(home, 'gone'));
+  assert.ok(!existsSync(join(home, '.local/state/handoff')), 'nothing may be left behind');
 });
 
 test('never replaces their own rules, and the line it suggests makes both work', () => {

@@ -1,6 +1,6 @@
 # How to work with me
 
-For any AI. It lives in `~/.my-team`, and all paths start there. A test keeps it under 1,000 words.
+For any AI. It lives in `~/.my-team`, and all paths start there.
 
 Who I am, how I talk and where my notes are (open it if you only see the path): @~/.my-team/other-skills/about-me.md
 
@@ -64,8 +64,8 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 |---|---|
 | design a new screen or page | `frontend-design` |
 | improve or check an existing screen | `impeccable` |
-| test everything, find all the bugs, is it ready to release | `bug-hunt` |
-| check this app is secure, can users see each other's data, RLS, audit my Supabase app | `app-check` |
+| find all the bugs, is it ready to release | `bug-hunt` |
+| is this app secure, can users see each other's data, audit my Supabase app | `app-check` |
 | step 2 of `steps/fix-bug.md` found no cause. Never load it earlier | `systematic-debugging` |
 | new feature, no clear plan yet | `brainstorming` |
 | review my code | `code-review`. You don't have it: follow `agents/code-reviewer.md` |
@@ -75,6 +75,7 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 | a plan too big for one chat; learn a topic over weeks | ask me to type `/to-tickets`; `/teach` |
 | teach me the right words, what is this called, make my prompt better | `reframe` |
 | only say back what I want | `in-your-own-words` |
+| hand off, my limit is nearly full | `handoff` |
 
 ## Changing this folder
 Follow `CONTRIBUTING.md`. What is only about me goes in `other-skills/`, which git leaves out.

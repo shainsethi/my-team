@@ -89,7 +89,12 @@ for (const file of readdirSync(join(team, 'agents')))
 const named = readdirSync(home).filter((name) => name.startsWith('.claude-') && existsSync(join(home, name, '.claude.json')));
 const elsewhere = process.env.CLAUDE_CONFIG_DIR;
 const accounts = [...new Set(['.claude', ...named, ...(elsewhere ? [relative(home, elsewhere)] : [])])];
-const places = [...accounts, '.agents'];
+const others = [
+  { name: 'Codex', folder: '.codex', rules: '.codex/AGENTS.md' },
+  { name: 'Kiro', folder: '.kiro', rules: '.kiro/steering/AGENTS.md' },
+].filter(({ folder }) => existsSync(join(home, folder)));
+// .agents is the folder most AIs share. Kiro 3.14 still starts its old engine, which only looks in .kiro.
+const places = [...accounts, '.agents', ...others.filter(({ name }) => name === 'Kiro').map(({ folder }) => folder)];
 
 // What this folder no longer has, for example after an update.
 const filesAt = (place) => (existsSync(join(home, place)) ? readdirSync(join(home, place)).map((name) => join(home, place, name)) : []);
@@ -107,6 +112,7 @@ for (const account of accounts) {
   link('agents', `${account}/agents`, true); // an older setup linked the whole folder, and then their own agents would land in this one
 }
 link('AGENTS.md', '.gemini/config/AGENTS.md');
+for (const { rules } of others) link('AGENTS.md', rules);
 for (const file of readdirSync(join(team, 'agents'))) {
   forGemini(file);
   for (const account of accounts) link(`agents/${file}`, `${account}/agents/${file}`);
@@ -148,4 +154,4 @@ if (existsSync(join(team, '.git'))) {
 }
 
 stopOnProblems();
-console.log(`${undo ? 'Taken out of' : 'These now read my-team'}: ${accounts.map((name) => `~/${name}`).join(', ')}, Gemini.`);
+console.log(`${undo ? 'Taken out of' : 'These now read my-team'}: ${[...accounts.map((name) => `~/${name}`), 'Gemini', ...others.map(({ name }) => name)].join(', ')}.`);

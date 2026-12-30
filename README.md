@@ -1,11 +1,71 @@
 # My team
 
-I use a few Claude accounts, Codex, Gemini and Kiro, and I want them all to work the same way. So they all read this folder: the steps for each kind of job, the checks they have to pass, and the mistakes I already corrected. After the setup, yours read it too.
+One folder that makes Claude, Codex, Gemini and Kiro work the same way. It holds the steps for each kind of coding job, the checks they have to pass before they say "done", and the mistakes I already corrected, so I don't explain myself again in every new chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
-  <img src="map.svg" width="560" alt="A circle: I say what I want, then plan, design, build, test, release and maintain. What I correct makes the next round better.">
+  <img src="map.svg" width="460" alt="A circle: I say what I want, then plan, design, build, test, release and maintain. What I correct makes the next round better.">
 </picture>
+
+## Set it up
+
+You need git, [Node](https://nodejs.org) 22 or newer, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for passwords before each commit in this folder.
+
+```bash
+git clone https://github.com/shainsethi/my-team.git
+cd my-team
+node setup.mjs
+```
+
+From then on, every Claude, Codex, Gemini and Kiro chat on your computer follows these rules. Read [`AGENTS.md`](AGENTS.md) first and change what you don't agree with.
+
+The setup prints what it connected and never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add. To take everything out again, run `node setup.mjs undo`.
+
+I have only tried it on Linux. The pretend phone that some agents test with works only there.
+
+## Use it
+
+Open a new chat in your project and say what you want. You don't have to name a file or a skill:
+
+| Say something like | The AI follows |
+|---|---|
+| I want to build an app that does X | [`steps/new-app.md`](steps/new-app.md) |
+| can we also add the LinkedIn links to the posts | [`steps/feature.md`](steps/feature.md) |
+| this is broken | [`steps/fix-bug.md`](steps/fix-bug.md) |
+| this code is a mess, clean it up | [`steps/change-code.md`](steps/change-code.md) |
+| put it live | [`steps/release.md`](steps/release.md) |
+| explain how the login works | the skill [`how`](skills/how/SKILL.md) |
+| my limit is nearly full, continue this in Codex | the skill [`handoff`](skills/handoff/SKILL.md) |
+
+It first says the job back in a few lines, so you can stop it if it misunderstood. Each step in those files has its own check, and before the AI may say "done" it has to show the result: the output of the test, or the changed screen.
+
+A small job stays in the chat. For a big one there are eleven [agents](agents), helpers with one job each. For example, `tech-lead` plans, `developer` builds, and `code-reviewer` reads the result without having written it.
+
+## How it learns
+
+```mermaid
+flowchart LR
+    A["I correct something"] --> B{"Did it happen<br/>before?"}
+    B -->|no| C["one line in lessons/"]
+    B -->|yes| D["an automatic check"]
+    D --> E["the line is deleted"]
+```
+
+The top of every file in [`lessons/`](lessons) says when to read it, so the AI opens only the one or two that fit. A file holds 20 lessons at most. Ten of the agents also keep a list of their own mistakes, ten lines at most, and read it before they start.
+
+## What's inside
+
+| Place | What it holds |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | The rules every chat starts with, under 1,000 words |
+| [`steps/`](steps) | What to do for each coding job |
+| [`lessons/`](lessons) | Mistakes I corrected, one file per topic and one per agent |
+| [`skills/`](skills) | My own coding skills |
+| [`borrowed/`](borrowed) | Skills from other people |
+| [`stack/`](stack/README.md) | Skills for one tool, like Expo or Supabase. Off until a project uses it |
+| [`agents/`](agents) | Helpers for big jobs |
+| [`kit/`](kit/README.md) | Checks you can add to a project, and a second look by Gemini |
+| [`other-work.md`](other-work.md) | Big decisions, reviews, and when to start an agent |
 
 <details>
 <summary>Every skill, step, agent and rule</summary>
@@ -69,72 +129,42 @@ Not set up yet: a tool that reports crashes from live apps.
 
 </details>
 
-## Using it
+## Make it yours
 
-I just say what I want. The rules in [`AGENTS.md`](AGENTS.md) tell the AI which file to follow:
+Make a folder called `other-skills` in here, with an `about-me.md` that says who you are, how you like your answers and where your notes are. Your own skills can go in there too. Git leaves this folder out, so it never gets into a commit, but your AI does read it. Keep passwords out of it.
 
-| I say something like | It follows |
-|---|---|
-| I want to build an app that does X | [`steps/new-app.md`](steps/new-app.md) |
-| can we also add the LinkedIn links to the posts | [`steps/feature.md`](steps/feature.md) |
-| this is broken | [`steps/fix-bug.md`](steps/fix-bug.md) |
-| this code is a mess, clean it up | [`steps/change-code.md`](steps/change-code.md) |
-| put it live | [`steps/release.md`](steps/release.md) |
-| explain how the login works | the skill [`how`](skills/how/SKILL.md) |
+Run `node setup.mjs` again after you add a skill or an agent, or change an agent, then start a new chat. [`CONTRIBUTING.md`](CONTRIBUTING.md) says where each thing goes.
 
-Every step ends with a check. Before it may say "done", the AI has to show me the result: the output of the test, or a picture of the screen.
+The checks in `kit/` also work by themselves:
 
-## How it learns
+```bash
+# add the safety checks to an Expo app
+node ~/.my-team/kit/add.mjs ~/path/to/app
 
-```mermaid
-flowchart LR
-    A["I correct something"] --> B{"Did it happen<br/>before?"}
-    B -->|no| C["one line in lessons/"]
-    B -->|yes| D["an automatic check in kit/"]
-    D --> E["the line is deleted"]
+# check a Python folder for mistakes, failing tests and leaked keys
+python3 ~/.my-team/kit/python.py ~/path/to/folder
+
+# test this folder after changing it
+node --test setup.test.mjs
 ```
-
-Every file in [`lessons/`](lessons) starts with "Read when", so the AI opens only the one or two that fit the job. A file can hold 20 lessons. After that an old one has to go before a new one comes in.
 
 ## Does it work?
 
-Partly. This is from 28 December 2026, on the third day of using it:
+Partly. I don't know yet if my apps come out better than with plain Claude, because no real coding job had gone through the step files when I last counted, on 28 December 2026. After ten I'll count what I still had to correct, and take out what didn't help.
 
-- I hardly have to name a skill anymore. Since 26 December a skill was used 35 times, and I had to name it only once. Before that it was 83 times out of 150.
-- We sent 12 of my real messages again to see which file or skill the AI opens. Two about writing opened no writing skill, so we added a rule. Now all 12 open the right one.
-- I don't know yet if my apps come out better than with plain Claude. No real coding job has gone through the step files. After ten I'll count what I still had to correct, and take out what didn't help.
+What I have measured:
 
-## Set it up
+- **Finding the right skill:** from 26 to 28 December a skill was used 35 times, and I had to name it only once. Before that it was 83 times out of 150.
+- **Opening the right file:** we sent 12 of my real messages again. Two about writing opened no writing skill, so we added a rule, and then all 12 opened the right one.
+- **Agents:** on 30 December five of them did small practice jobs. All five picked fitting skills, and a mistake we had planted was found.
+- **A strict reader:** Codex gave the agents and skills 68 out of 100 that day. We fixed the points that were true, and haven't asked for a new score.
 
-You need [Node](https://nodejs.org) 22 or newer, git, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for passwords before each commit in this folder. So far I only tried it on Linux. The pretend phone that some agents test with only works there.
+## Thanks
 
-After the setup, every Claude, Codex, Gemini and Kiro chat on your computer follows these rules, so read [`AGENTS.md`](AGENTS.md) first and change what you don't agree with.
+My rules use skills from the people below, so they come with it, each with its licence. If you already have one, the setup leaves yours in place. Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence.
 
-```bash
-git clone https://github.com/shainsethi/my-team.git
-cd my-team
-node setup.mjs
-```
-
-It prints what it connected. If a Claude account is missing, set `CLAUDE_CONFIG_DIR` to its folder and run it again. It never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add to it. `node setup.mjs undo` takes everything out again.
-
-Then make a folder called `other-skills` in here. Git leaves it out, so it never gets into a commit. Your AI does read it, so keep passwords out of it. Put an `about-me.md` in it with who you are, how you like your answers and where your notes are. Your own skills can go in there too. Run the setup again after adding one.
-
-## What's in the folder
-
-```
-AGENTS.md       the rules every chat starts with, under 1,000 words
-steps/          what to do for each coding job
-lessons/        mistakes I corrected, one file per topic, and one per agent
-skills/         my coding skills
-borrowed/       skills from other people
-stack/          skills for one tool, like Expo, off until a project uses it
-agents/         helpers for big jobs, like a tester or a code reviewer
-kit/            checks that run by themselves, and a second look by Gemini
-other-work.md   big decisions, reviews, and when to start an agent
-```
-
-My rules use these skills from other people, so they come with it, each with its licence. Vercel names the licence without including a file, so its skills have a note instead. If you already have one, the setup leaves yours in place.
+<details>
+<summary>Who made what, and the licences</summary>
 
 | From | Skills | Licence |
 |---|---|---|
@@ -153,8 +183,8 @@ My rules use these skills from other people, so they come with it, each with its
 | [Currents](https://github.com/currents-dev/playwright-best-practices-skill) | `playwright-best-practices` | MIT |
 | [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor`, `differential-review` | CC BY-SA 4.0 |
 
-Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence.
+Vercel names its licence without including a file, so its skills have a note instead.
+
+</details>
 
 Everything else in here is mine, and you can use it under the [MIT licence](LICENSE).
-
-To change something in here, read [`CONTRIBUTING.md`](CONTRIBUTING.md).

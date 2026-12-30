@@ -64,4 +64,4 @@ Ready-made, in `agents/`, for any project. Your AI has no agent with that name? 
 - "Test it" or "review it" on big work means 2 or 3 fitting agents at the same time. **"Full team"** means: product-manager and tech-lead, my OK, ui-designer or developer, then qa-tester, ux-reviewer, beginner-tester and code-reviewer together, then fixes. Marketing comes last.
 - The team is complete. Don't add roles, improve one of these.
 - Only this chat starts agents. Never two changing the same files at once.
-- Check what they report before acting on it, tell me in a few plain lines, and record it in the project's note. Agents don't write notes.
+- Check what they report before acting on it, tell me in a few plain lines, and record it in the project's note, with the notes skill in `other-skills/README.md` if there is one. Agents read the main note and don't write notes.

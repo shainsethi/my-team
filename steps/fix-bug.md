@@ -7,7 +7,8 @@ Use when: something is broken, looks wrong, or a test fails.
 3. **Write a test that fails because of it.** If a test costs too much, step 1 is the check. *Check: the failing output, copied.*
 4. **Fix that cause** with the smallest change. A timer, retry, flag or special case is usually a patch. *Check: the same check now passes, copied.*
 5. **Look for the same cause elsewhere.** *Check: what you searched for, and what you found.*
-6. **Prove it** with `steps/prove-it.md`, then finish with "Before you say it's done" in `AGENTS.md`.
+6. **Money, sign-in, people's data, or more than three files:** start the agent `code-reviewer`. *Check: its answer.*
+7. **Prove it** with `steps/prove-it.md`, then finish with "Before you say it's done" in `AGENTS.md`.
 
 **The fix didn't work:** take it out before you try the next one. After two, write down what both assumed, and test that.
 

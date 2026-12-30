@@ -8,4 +8,5 @@ Use when: the code should get simpler and the app should do exactly the same.
 4. **Delete what nobody uses first.** *Check: a search shows no use, and the tests pass.*
 5. **Move in small steps.** Every caller moves and the old way goes in the same change. In 10 or more places, let a small script do it and count. *Check: tests pass after each step, and a search for the old name finds nothing, in text too.*
 6. **Prove it** with `steps/prove-it.md`, on one path that uses the moved code. *Check: same result before and after.*
-7. **Finish** with "Before you say it's done" in `AGENTS.md`.
+7. **More than three files:** start the agent `code-reviewer`. *Check: its answer.*
+8. **Finish** with "Before you say it's done" in `AGENTS.md`.

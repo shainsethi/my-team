@@ -13,6 +13,7 @@ const sections = [
     skill('reframe', 'find the right words'),
     borrowed('brainstorming', 'no clear plan yet'),
     borrowed('to-tickets', 'I type it: cuts up a big plan'),
+    borrowed('grill-me', 'questions my plan'),
     skill('how', 'teach me how and why'),
     borrowed('teach', 'I type it: a course over weeks'),
   ]],
@@ -49,6 +50,7 @@ const sections = [
     skill('correct', 'second time: a check'),
     rule('kit/', 'checks that run alone'),
     borrowed('ponytail-audit', 'find slop in a whole app'),
+    borrowed('ponytail-review', 'find slop in one change'),
   ]],
   ['Any time', [
     rule('AGENTS.md', 'picks the step file'),

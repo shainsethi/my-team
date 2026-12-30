@@ -27,7 +27,7 @@ Who I am, how I talk and where my notes are (open it if you only see the path): 
 ## Coding
 When a skill or add-on says otherwise, these rules win. The project's own instructions come first.
 
-**Pick one step file and follow it in order.** Every step ends with a check.
+**Pick one step file and follow it in order.**
 | The job | File |
 |---|---|
 | start something new | `steps/new-app.md` |
@@ -37,6 +37,8 @@ When a skill or add-on says otherwise, these rules win. The project's own instru
 | put it live | `steps/release.md` |
 
 A question, or a tiny change like a word or a colour, needs no step file. "I'm lost" is a question: explain, change nothing.
+
+**Agents:** when a step names one, I'm asking you to start it. Can't? Do its job from `agents/<name>.md`.
 
 **Before you change code:** read the request twice, then the code you will change, everything that calls it, and its tests.
 
@@ -55,10 +57,10 @@ A question, or a tiny change like a word or a colour, needs no step file. "I'm l
 4. Open the changed screen or run the real thing.
 5. Read your whole diff once as a strict reviewer, and take out anything the request didn't need.
 
-Then say what changed, what you ran, and what you couldn't check. Extra testing only when I ask: it costs tokens.
+Then say what changed, what you ran, and what you couldn't check. No testing beyond the steps.
 
 ## Coding skills
-Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Its name can start with an add-on, like `superpowers:brainstorming`: that is the same skill. Can't run one? Open its file in `skills/` or `borrowed/` and follow it.
+Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Can't run one? Open its file in `skills/` or `borrowed/` and follow it.
 
 | I say something like | Skill |
 |---|---|
@@ -67,7 +69,7 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 | find all the bugs, is it ready to release | `bug-hunt` |
 | is this app secure, can users see each other's data, audit my Supabase app | `app-check` |
 | step 2 of `steps/fix-bug.md` found no cause. Never load it earlier | `systematic-debugging` |
-| new feature, no clear plan yet | `brainstorming` |
+| new feature, no clear plan yet; question my plan | `brainstorming`; `grill-me` |
 | review my code | `code-review`. You don't have it: follow `agents/code-reviewer.md` |
 | you did this again, fix it for future apps too | `correct` |
 | building anything bigger than a small change; I'm lost, what did you build, AI slop | `follow-along` |

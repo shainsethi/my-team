@@ -44,6 +44,26 @@
       {
         "name": "writing-plans",
         "path": "skills/writing-plans"
+      },
+      {
+        "name": "diagnosing-superpowers",
+        "path": "skills/diagnosing-superpowers"
+      },
+      {
+        "name": "dispatching-parallel-agents",
+        "path": "skills/dispatching-parallel-agents"
+      },
+      {
+        "name": "receiving-code-review",
+        "path": "skills/receiving-code-review"
+      },
+      {
+        "name": "using-superpowers",
+        "path": "skills/using-superpowers"
+      },
+      {
+        "name": "writing-skills",
+        "path": "skills/writing-skills"
       }
     ]
   },
@@ -104,6 +124,10 @@
       {
         "name": "teach",
         "path": "skills/productivity/teach"
+      },
+      {
+        "name": "grill-me",
+        "path": "skills/productivity/grill-me"
       }
     ]
   },
@@ -116,6 +140,26 @@
       {
         "name": "ponytail-audit",
         "path": "skills/ponytail-audit"
+      },
+      {
+        "name": "ponytail",
+        "path": "skills/ponytail"
+      },
+      {
+        "name": "ponytail-review",
+        "path": "skills/ponytail-review"
+      },
+      {
+        "name": "ponytail-debt",
+        "path": "skills/ponytail-debt"
+      },
+      {
+        "name": "ponytail-gain",
+        "path": "skills/ponytail-gain"
+      },
+      {
+        "name": "ponytail-help",
+        "path": "skills/ponytail-help"
       }
     ]
   },
@@ -143,6 +187,10 @@
       {
         "name": "security-and-hardening",
         "path": "skills/security-and-hardening"
+      },
+      {
+        "name": "documentation-and-adrs",
+        "path": "skills/documentation-and-adrs"
       }
     ]
   },
@@ -180,6 +228,10 @@
       {
         "name": "supply-chain-risk-auditor",
         "path": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor"
+      },
+      {
+        "name": "differential-review",
+        "path": "plugins/differential-review/skills/differential-review"
       }
     ]
   }

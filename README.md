@@ -16,6 +16,7 @@ I use a few Claude accounts, Codex, Gemini and Kiro, and I want them all to work
 |  | [reframe](skills/reframe) | find the right words | skill |
 |  | [brainstorming](borrowed/brainstorming) | no clear plan yet | borrowed |
 |  | [to-tickets](borrowed/to-tickets) | I type it: cuts up a big plan | borrowed |
+|  | [grill-me](borrowed/grill-me) | questions my plan | borrowed |
 |  | [how](skills/how) | teach me how and why | skill |
 |  | [teach](borrowed/teach) | I type it: a course over weeks | borrowed |
 | Design | [new-app](steps/new-app.md) | tools and first version | step |
@@ -42,6 +43,7 @@ I use a few Claude accounts, Codex, Gemini and Kiro, and I want them all to work
 |  | [correct](skills/correct) | second time: a check | skill |
 |  | kit/ | checks that run alone | rule |
 |  | [ponytail-audit](borrowed/ponytail-audit) | find slop in a whole app | borrowed |
+|  | [ponytail-review](borrowed/ponytail-review) | find slop in one change | borrowed |
 | Any time | AGENTS.md | picks the step file | rule |
 |  | [follow-along](skills/follow-along) | I am lost: smaller, with a drawing | skill |
 |  | [reframe](skills/reframe) | I am lost: teach me the word | skill |

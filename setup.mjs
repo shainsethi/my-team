@@ -94,7 +94,7 @@ const others = [
   { name: 'Kiro', folder: '.kiro', rules: '.kiro/steering/AGENTS.md' },
 ].filter(({ folder }) => existsSync(join(home, folder)));
 // .agents is the folder most AIs share. Kiro 3.14 still starts its old engine, which only looks in .kiro.
-const places = [...accounts, '.agents', ...others.filter(({ name }) => name === 'Kiro').map(({ folder }) => folder)];
+const places = [...accounts, '.agents', '.gemini/config', ...others.filter(({ name }) => name === 'Kiro').map(({ folder }) => folder)];
 
 // What this folder no longer has, for example after an update.
 const filesAt = (place) => (existsSync(join(home, place)) ? readdirSync(join(home, place)).map((name) => join(home, place, name)) : []);

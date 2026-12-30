@@ -50,6 +50,7 @@ const geminiTools = {
   Skill: ['read_file'],
   WebSearch: ['search_web'],
   WebFetch: ['search_web'],
+  'mcp__chrome-devtools': [],
 };
 function forGemini(file) {
   const place = `.gemini/config/agents/${file}`;
@@ -141,7 +142,7 @@ for (const place of places) {
       if (addOns.includes(addOn)) link(from, at, true);
       else if (undo || !existsSync(join(home, at))) link(from, at);
     };
-    for (const { name } of skills) borrow(`borrowed/${name}`, `${place}/skills/${name}`);
+    for (const { name } of skills.filter(({ stack }) => !stack)) borrow(`borrowed/${name}`, `${place}/skills/${name}`);
     const agentsIn = `borrowed/${skills[0].name}/agents`;
     if (agents && accounts.includes(place)) for (const file of readdirSync(join(team, agentsIn))) borrow(`${agentsIn}/${file}`, `${place}/agents/${file}`);
   }

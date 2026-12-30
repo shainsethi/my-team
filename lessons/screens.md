@@ -2,6 +2,8 @@
 
 Read when: you add or change anything a person sees or taps.
 
+**Rules:** a component does one job. Over the project's own line limit, or 150 without one, split it by job, not by length. Timers, listeners and subscriptions stop when the component closes. Console logs are fine while you search for a bug, and gone before you finish.
+
 - **One box was unticked and another one changed.** The list moved 32 px when Safari's bar hid, so the tap landed on the wrong row. Never size anything from the window's height.
 - **Two quick taps undid each other.** New state was made from an old copy. Use `setX((now) => ...)`.
 - **A double tap on the X lost a photo.** Leaving threw work away without asking. Ask before anything unsaved is lost.

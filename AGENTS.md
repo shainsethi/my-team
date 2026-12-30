@@ -36,17 +36,17 @@ When a skill or add-on says otherwise, these rules win. The project's own instru
 | clean up or move code, same behaviour | `steps/change-code.md` |
 | put it live | `steps/release.md` |
 
-A question, or a tiny change like a word or a colour, needs no step file. "I'm lost" is a question: explain, change nothing.
+A question or a tiny change, like a colour, needs no step file. "I'm lost" is a question: explain, change nothing.
 
-**Agents:** when a step names one, I'm asking you to start it. Can't? Do its job from `agents/<name>.md`.
+**Agents:** when a step names one, I'm asking you to start it. Can't? Do its job from `agents/<name>.md`. Put its "Lesson for <agent>" in `lessons/agents/`.
 
 **Before you change code:** read the request twice, then the code you will change, everything that calls it, and its tests.
 
 **While you change it**
-- Make the smallest change that meets every requirement, with nothing extra.
-- Move every caller and delete the old version in the same change. Keep the old one only if code outside the project uses it.
+- Make the smallest change that meets every requirement.
+- Move every caller and delete the old version together. Keep it only if code outside the project uses it.
 - Check outside data once, where it comes in. Inside, trust the types.
-- Think of what goes wrong for a real user: empty or damaged data, a double tap, a refresh halfway, no connection, two things at once.
+- Think of what goes wrong for users: empty or damaged data, a double tap, a refresh halfway, no connection, two things at once.
 - New state made from old state uses the newest value. Two parts never write to the same saved object.
 - **No code comments,** except for a trap the code can't show, in one line with its link, and lines a tool or licence needs. The reason goes in the commit message. In code you change, delete comments that break this.
 
@@ -55,12 +55,12 @@ A question, or a tiny change like a word or a colour, needs no step file. "I'm l
 2. Run the type check, the lint and the tests for what you changed and for what uses it.
 3. Copy the output that proves it. None: say "not proven". Never write a test that only proves its own fake.
 4. Open the changed screen or run the real thing.
-5. Read your whole diff once as a strict reviewer, and take out anything the request didn't need.
+5. Read your whole diff as a strict reviewer. Take out anything the request didn't need.
 
 Then say what changed, what you ran, and what you couldn't check. No testing beyond the steps.
 
 ## Coding skills
-Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Can't run one? Open its file in `skills/` or `borrowed/` and follow it.
+Load the skill yourself before starting, at most three per job. Say "Using: `name`" only after it is loaded. Can't run one? Open its file in `skills/` or `borrowed/` and follow it. For one tool, like Expo: `stack/README.md`.
 
 | I say something like | Skill |
 |---|---|

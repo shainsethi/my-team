@@ -1,5 +1,5 @@
-// Copies other people's skills into borrowed/, at the versions written in borrowed/sources.json.
-// "node kit/borrow.mjs newest" moves them to the authors' newest version. Read "git diff borrowed" before you commit it: an AI will follow that text.
+// Copies other people's skills into borrowed/, or into stack/ if they are for one tool, at the versions written in borrowed/sources.json.
+// "node kit/borrow.mjs newest" moves them to the authors' newest version. Read "git add -N borrowed stack && git diff borrowed stack" before you commit it: an AI will follow that text.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,8 +35,8 @@ for (const source of sources) {
   }
   source.commit = git('rev-parse', 'HEAD');
 
-  for (const { name, path } of source.skills) {
-    const place = join(borrowed, name);
+  for (const { name, path, stack } of source.skills) {
+    const place = join(borrowed, stack ? '../stack' : '.', name);
     rmSync(place, { recursive: true, force: true });
     cpSync(join(copy, path), place, { recursive: true });
     if (!legal(place).length) for (const file of legal(copy)) cpSync(join(copy, file), join(place, file));

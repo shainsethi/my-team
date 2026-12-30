@@ -201,11 +201,17 @@
     "skills": [
       {
         "name": "vercel-react-best-practices",
-        "path": "skills/react-best-practices"
+        "path": "skills/react-best-practices",
+        "stack": true
       },
       {
         "name": "web-design-guidelines",
         "path": "skills/web-design-guidelines"
+      },
+      {
+        "name": "vercel-composition-patterns",
+        "path": "skills/composition-patterns",
+        "stack": true
       }
     ]
   },
@@ -232,6 +238,108 @@
       {
         "name": "differential-review",
         "path": "plugins/differential-review/skills/differential-review"
+      }
+    ]
+  },
+  {
+    "repo": "expo/skills",
+    "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "expo-native-ui",
+        "path": "plugins/expo/skills/expo-native-ui",
+        "stack": true
+      },
+      {
+        "name": "expo-ui",
+        "path": "plugins/expo/skills/expo-ui",
+        "stack": true
+      },
+      {
+        "name": "expo-animation",
+        "path": "plugins/expo/skills/expo-animation",
+        "stack": true
+      },
+      {
+        "name": "expo-router",
+        "path": "plugins/expo/skills/expo-router",
+        "stack": true
+      },
+      {
+        "name": "expo-data-fetching",
+        "path": "plugins/expo/skills/expo-data-fetching",
+        "stack": true
+      },
+      {
+        "name": "expo-upgrade",
+        "path": "plugins/expo/skills/expo-upgrade",
+        "stack": true
+      },
+      {
+        "name": "eas-app-stores",
+        "path": "plugins/expo/skills/eas-app-stores",
+        "stack": true
+      }
+    ]
+  },
+  {
+    "repo": "supabase/agent-skills",
+    "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "supabase",
+        "path": "skills/supabase",
+        "stack": true
+      },
+      {
+        "name": "supabase-postgres-best-practices",
+        "path": "skills/supabase-postgres-best-practices",
+        "stack": true
+      }
+    ]
+  },
+  {
+    "repo": "addyosmani/agent-skills",
+    "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+    "licence": "MIT",
+    "skills": [
+      {
+        "name": "frontend-ui-engineering",
+        "path": "skills/frontend-ui-engineering",
+        "stack": true
+      },
+      {
+        "name": "api-and-interface-design",
+        "path": "skills/api-and-interface-design"
+      },
+      {
+        "name": "accessibility-engineering",
+        "path": "skills/accessibility-engineering"
+      },
+      {
+        "name": "deprecation-and-migration",
+        "path": "skills/deprecation-and-migration"
+      },
+      {
+        "name": "observability-and-instrumentation",
+        "path": "skills/observability-and-instrumentation"
+      },
+      {
+        "name": "browser-testing-with-devtools",
+        "path": "skills/browser-testing-with-devtools"
+      }
+    ]
+  },
+  {
+    "repo": "ChromeDevTools/chrome-devtools-mcp",
+    "commit": "c8b74b6ef217e6471ead2cb8eeb490b365ad89ae",
+    "licence": "BSD-3-Clause",
+    "skills": [
+      {
+        "name": "memory-leak-debugging",
+        "path": "skills/memory-leak-debugging"
       }
     ]
   }

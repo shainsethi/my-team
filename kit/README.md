@@ -14,7 +14,7 @@ To see which skills cost room and are never used, type `/skill-doctor` in Claude
 
 ## Other people's skills
 
-`node ~/.my-team/kit/borrow.mjs` fetches the skills in `borrowed/` again, at the versions in `borrowed/sources.json`. With `newest` it takes the authors' newest ones. Then read `git diff borrowed` before you commit: an AI will follow that text. To add one, write it in `sources.json` first.
+`node ~/.my-team/kit/borrow.mjs` fetches the skills in `borrowed/` and `stack/` again, at the versions in `borrowed/sources.json`. With `newest` it takes the authors' newest ones. Then read `git add -N borrowed stack && git diff borrowed stack`, which also shows new files, before you commit: an AI will follow that text. To add one, write it in `sources.json` first.
 
 `python3 ~/.my-team/kit/covered.py <their folder> <our note.md>` refuses a row that says their rule is the same as ours without both lines quoted word for word, and lists files nobody judged. It can't tell whether two lines mean the same. So a fresh agent then attacks every "same" row: what would their rule forbid that ours lets through, and does an add-on we use ask the opposite? On 28 Dec 2026 that found 10 wrong rows out of 50.
 

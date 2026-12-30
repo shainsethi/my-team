@@ -71,8 +71,8 @@ test('someone else has every skill our rules name, and every skill those lead to
   const home = newHome();
   const copy = download(home);
   setup(home, copy);
-  const have = [...readdirSync(join(home, '.claude/skills')), ...readdirSync(join(copy, 'agents')).map((name) => name.replace('.md', ''))];
-  const otherThings = ['code-review', 'skill-doctor', 'fast-check', 'file:line'];
+  const have = [...readdirSync(join(home, '.claude/skills')), ...readdirSync(join(copy, 'stack')), ...readdirSync(join(copy, 'agents')).map((name) => name.replace('.md', ''))];
+  const otherThings = ['code-review', 'claude-api', 'skill-doctor', 'fast-check', 'file:line'];
   const files = textIn(copy).filter(({ path }) => /^(AGENTS|other-work|(steps|lessons|agents|skills|kit)\/[^/]*(\/SKILL)?)(\.md)?$/.test(path));
   assert.ok(files.length > 30);
   for (const { path, text } of files)
@@ -88,11 +88,13 @@ test('someone else has every skill our rules name, and every skill those lead to
 test('every borrowed skill says where it is from and has its licence', () => {
   const sources = JSON.parse(readFileSync(join(team, 'borrowed/sources.json'), 'utf8'));
   const listed = sources.flatMap((source) => source.skills.map((skill) => ({ ...source, ...skill })));
-  assert.deepEqual(readdirSync(join(team, 'borrowed')).filter((name) => name !== 'sources.json').sort(), listed.map((skill) => skill.name).sort());
-  for (const { name, repo, commit, licence } of listed) {
+  for (const [folder, inStack] of [['borrowed', false], ['stack', true]])
+    assert.deepEqual(readdirSync(join(team, folder)).filter((name) => !name.includes('.')).sort(), listed.filter(({ stack = false }) => stack === inStack).map((skill) => skill.name).sort());
+  for (const { name, repo, commit, licence, stack } of listed) {
+    const place = join(team, stack ? 'stack' : 'borrowed', name);
     assert.match(commit, /^[0-9a-f]{40}$/, name);
-    assert.match(readFileSync(join(team, 'borrowed', name, 'SKILL.md'), 'utf8'), new RegExp(`^name: ${name}$`, 'm'));
-    assert.ok(readdirSync(join(team, 'borrowed', name)).some((file) => /^licen[cs]e/i.test(file)), `borrowed/${name} has no licence file`);
+    assert.match(readFileSync(join(place, 'SKILL.md'), 'utf8'), new RegExp(`^name: ${name}$`, 'm'));
+    assert.ok(readdirSync(place).some((file) => /^licen[cs]e/i.test(file)), `${place} has no licence file`);
     assert.ok(readFileSync(join(team, 'README.md'), 'utf8').includes(`https://github.com/${repo}`), `README.md doesn't thank ${repo} (${licence})`);
   }
 });
@@ -286,7 +288,7 @@ test('after an update or a move of the folder, nothing old stays behind', () => 
   rmSync(join(copy, 'skills/how'), { recursive: true });
   rmSync(join(copy, 'agents/qa-tester.md'));
   setup(home, copy);
-  assert.deepEqual(outside().filter((path) => /\/how$|qa-tester/.test(path)), []);
+  assert.deepEqual(outside().filter((path) => /\/how$|qa-tester/.test(path) && !path.startsWith('.my-team/lessons/')), []);
 
   const moved = join(home, 'code/moved');
   renameSync(copy, moved);
@@ -394,6 +396,8 @@ test('a borrowed skill stays when its author moved it, and nothing outside borro
   assert.ok(existsSync(join(copy, 'skills/how/SKILL.md')));
   assert.equal(borrow({ name: 'humanizer', path: 'skills/new-place' }).status, 0);
   assert.equal(readFileSync(skill, 'utf8'), 'newer');
+  assert.equal(borrow({ name: 'one-tool', path: 'skills/new-place', stack: true }).status, 0);
+  assert.ok(existsSync(join(copy, 'stack/one-tool/SKILL.md')) && !existsSync(join(copy, 'borrowed/one-tool')));
 });
 
 test('the Expo kit changes nothing when it can not finish, and says which commands it replaced', () => {
@@ -424,7 +428,7 @@ test('an agent that may not edit in Claude may not edit in Gemini', () => {
   assert.deepEqual(JSON.parse(tools), ['read_file', 'run_command']);
 });
 
-const filesIn = (folder) => readdirSync(join(team, folder)).map((name) => ({ name, text: readFileSync(join(team, folder, name), 'utf8') }));
+const filesIn = (folder) => readdirSync(join(team, folder), { withFileTypes: true }).filter((file) => file.isFile()).map(({ name }) => ({ name, text: readFileSync(join(team, folder, name), 'utf8') }));
 
 test('every step file is short, listed, and every step says how to check it', () => {
   const rules = readFileSync(join(team, 'AGENTS.md'), 'utf8');
@@ -463,4 +467,26 @@ test('the rule file stays short, and every folder, file and own skill it names i
   for (const [, path] of readFileSync(join(team, 'README.md'), 'utf8').matchAll(/\]\((?!http|#)([^)]+)\)/g)) assert.ok(existsSync(join(team, path)), `README.md links to ${path}, which is missing`);
   for (const skill of readdirSync(join(team, 'skills'))) assert.ok(rules.includes(`\`${skill}\``), `${skill} is not in AGENTS.md`);
   for (const agent of readdirSync(join(team, 'agents'))) assert.ok(other.includes(`\`${agent.replace('.md', '')}\``), `${agent} is not in other-work.md`);
+});
+
+test('a skill for one tool stays off until a project needs it, and the list in stack/ says when', () => {
+  const home = newHome();
+  mkdirSync(join(home, '.kiro'));
+  assert.equal(setup(home).status, 0);
+  const rows = readFileSync(join(team, 'stack/README.md'), 'utf8').split('**Our rules win')[0].split('\n').filter((line) => /^\| .*\d{4}-\d\d-\d\d \|$/.test(line));
+  const skills = readdirSync(join(team, 'stack')).filter((name) => name !== 'README.md');
+  for (const name of skills) {
+    assert.ok(rows.some((row) => row.includes(`\`${name}\``)), `stack/README.md has no row with a date for ${name}`);
+    for (const place of ['.claude', '.agents', '.gemini/config', '.kiro']) {
+      assert.ok(existsSync(join(home, place, 'skills/how')), `${place} got no skills at all, so this proves nothing`);
+      assert.ok(!existsSync(join(home, place, 'skills', name)), `${name} is on in every project in ${place}`);
+    }
+  }
+});
+
+test('every agent that reads lessons has its own short list of mistakes', () => {
+  const agents = filesIn('agents').filter(({ name }) => name !== 'beginner-tester.md');
+  assert.deepEqual(filesIn('lessons/agents').map(({ name }) => name), agents.map(({ name }) => name));
+  for (const { name, text } of agents) assert.ok(text.includes(`~/.my-team/lessons/agents/${name}`), `agents/${name} never reads its own mistakes`);
+  for (const { name, text } of filesIn('lessons/agents')) assert.ok(text.trim().split('\n').filter(Boolean).length <= 12, `lessons/agents/${name} has more than 10 lines. Turn one into a check or a rule in agents/${name}, and take it out`);
 });

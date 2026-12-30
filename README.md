@@ -125,29 +125,33 @@ Then make a folder called `other-skills` in here. Git leaves it out, so it never
 ```
 AGENTS.md       the rules every chat starts with, under 1,000 words
 steps/          what to do for each coding job
-lessons/        mistakes I corrected, one file per topic
+lessons/        mistakes I corrected, one file per topic, and one per agent
 skills/         my coding skills
 borrowed/       skills from other people
+stack/          skills for one tool, like Expo, off until a project uses it
 agents/         helpers for big jobs, like a tester or a code reviewer
 kit/            checks that run by themselves, and a second look by Gemini
 other-work.md   big decisions, reviews, and when to start an agent
 ```
 
-My rules use these skills from other people, so they come with it, each with its licence. Vercel names the licence without including a file, so its two skills have a note instead. If you already have one, the setup leaves yours in place.
+My rules use these skills from other people, so they come with it, each with its licence. Vercel names the licence without including a file, so its skills have a note instead. If you already have one, the setup leaves yours in place.
 
 | From | Skills | Licence |
 |---|---|---|
-| [superpowers](https://github.com/obra/superpowers) by Jesse Vincent | `brainstorming`, `systematic-debugging`, `test-driven-development`, `writing-plans`, and six that these lead to | MIT |
+| [superpowers](https://github.com/obra/superpowers) by Jesse Vincent | `brainstorming`, `systematic-debugging`, `test-driven-development`, `writing-plans`, and eleven that go with these | MIT |
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen | `humanizer` | MIT |
 | [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | `impeccable` and its five agents. It downloads a program from its author the first time | Apache 2.0 |
 | [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | Apache 2.0 |
-| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets`, changed a little so it works alone, and `teach` | MIT |
-| [ponytail](https://github.com/dietrichgebert/ponytail) by Dietrich Gebert | `ponytail-audit` | MIT |
+| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets`, changed a little so it works alone, `teach` and `grill-me` | MIT |
+| [ponytail](https://github.com/dietrichgebert/ponytail) by Dietrich Gebert | `ponytail-audit`, `ponytail-review` and the four that go with them | MIT |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx | `taste-copywriting` | MIT |
-| [Addy Osmani](https://github.com/addyosmani/agent-skills) | `security-and-hardening`, `performance-optimization` | MIT |
-| [Vercel](https://github.com/vercel-labs/agent-skills) | `vercel-react-best-practices`, `web-design-guidelines` | MIT |
+| [Addy Osmani](https://github.com/addyosmani/agent-skills) | `security-and-hardening`, `performance-optimization`, `documentation-and-adrs`, `api-and-interface-design`, `accessibility-engineering`, `deprecation-and-migration`, `observability-and-instrumentation`, `browser-testing-with-devtools`, and `frontend-ui-engineering` in `stack/` | MIT |
+| [Vercel](https://github.com/vercel-labs/agent-skills) | `web-design-guidelines`, and two for React in `stack/` | MIT |
+| [Expo](https://github.com/expo/skills) | Seven for phone apps, in `stack/` | MIT |
+| [Supabase](https://github.com/supabase/agent-skills) | Two for Supabase and Postgres, in `stack/` | MIT |
+| [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `memory-leak-debugging` | BSD-3-Clause |
 | [Currents](https://github.com/currents-dev/playwright-best-practices-skill) | `playwright-best-practices` | MIT |
-| [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor` | CC BY-SA 4.0 |
+| [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor`, `differential-review` | CC BY-SA 4.0 |
 
 Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence.
 

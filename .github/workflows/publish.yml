@@ -18,4 +18,11 @@ jobs:
           node-version: '22'
       - run: npm install -g npm@latest
       - run: node --test setup.test.mjs
-      - run: npm stage publish
+      - name: Stage publish if version is new
+        run: |
+          pkg=$(node -p "const p = JSON.parse(require('fs').readFileSync('package.json', 'utf8')); p.name + '@' + p.version")
+          if npm view "$pkg" version >/dev/null 2>&1; then
+            echo "$pkg is already on npm, skipping."
+          else
+            npm stage publish
+          fi

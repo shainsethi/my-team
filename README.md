@@ -169,6 +169,7 @@ My rules use skills from the people below, so this repo includes them, each with
 | [Vercel](https://github.com/vercel-labs/agent-skills) | `web-design-guidelines`, and two for React in `stack/` | MIT |
 | [Expo](https://github.com/expo/skills) | Seven for phone apps, in `stack/` | MIT |
 | [Supabase](https://github.com/supabase/agent-skills) | Two for Supabase and Postgres, in `stack/` | MIT |
+| [bulletproof-react](https://github.com/alan2207/bulletproof-react) by Alan Alickovic | `react-project-structure` in `stack/`, written by us from its project structure guide | MIT |
 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `memory-leak-debugging` | BSD-3-Clause |
 | [Currents](https://github.com/currents-dev/playwright-best-practices-skill) | `playwright-best-practices` | MIT |
 | [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor`, `differential-review` | CC BY-SA 4.0 |

@@ -5,7 +5,7 @@ These are off until a project uses the tool. Look in its `package.json`, find th
 | The project uses | Skills | Checked |
 |---|---|---|
 | `expo` | Screens: `expo-native-ui`, `expo-ui`. Moving between screens: `expo-router`. Loading data: `expo-data-fetching`. Movement: `expo-animation`. A newer Expo: `expo-upgrade`. Into the stores: `eas-app-stores` | 2026-12-30 |
-| `react`, `next` | Speed: `vercel-react-best-practices`. Components with too many options: `vercel-composition-patterns`. Folders, state, loading and error states on the web: `frontend-ui-engineering` | 2026-12-30 |
+| `react`, `next` | Speed: `vercel-react-best-practices`. Components with too many options: `vercel-composition-patterns`. Folders, state, loading and error states on the web: `frontend-ui-engineering`. Where files go and which may import which: `react-project-structure` | 2026-12-31 |
 | `@supabase/supabase-js`, or a `supabase/` folder | Anything in Supabase: `supabase`. Tables, queries, who may see what: `supabase-postgres-best-practices` | 2026-12-30 |
 | Postgres without Supabase | `supabase-postgres-best-practices` | 2026-12-30 |
 | `next` itself | None from its makers for people who build with it. Use the current docs (`context7`) | 2026-12-30 |

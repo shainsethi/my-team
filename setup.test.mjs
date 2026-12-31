@@ -490,3 +490,36 @@ test('every agent that reads lessons has its own short list of mistakes', () => 
   for (const { name, text } of agents) assert.ok(text.includes(`~/.my-team/lessons/agents/${name}`), `agents/${name} never reads its own mistakes`);
   for (const { name, text } of filesIn('lessons/agents')) assert.ok(text.trim().split('\n').filter(Boolean).length <= 12, `lessons/agents/${name} has more than 10 lines. Turn one into a check or a rule in agents/${name}, and take it out`);
 });
+
+test('cli clones the team, optional personal skills, re-runs safely, and undoes links', () => {
+  const home = newHome();
+  const origin = download(home, 'remote/team');
+  commit(home, origin);
+  const personal = join(home, 'remote/personal');
+  writeIn(personal, { 'mine/SKILL.md': 'name: mine\n' });
+  commit(home, personal);
+
+  const pkg = JSON.parse(readFileSync(join(team, 'package.json'), 'utf8'));
+  assert.ok(!pkg.files.some((entry) => entry.includes('other-skills') || entry.includes('borrowed')));
+  assert.ok((statSync(join(team, pkg.bin['my-team'])).mode & 0o111) !== 0, 'cli.mjs must be executable');
+
+  const dir = join(home, 'custom-team');
+  const cli = (...args) => run(home, 'node', join(team, 'cli.mjs'), ...args);
+  const first = cli('--repo', `file://${origin}`, '--dir', dir, '--personal', `file://${personal}`);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(realpathSync(join(home, '.claude/CLAUDE.md')), join(dir, 'AGENTS.md'));
+  assert.equal(realpathSync(join(home, '.claude/skills/mine')), join(dir, 'other-skills/mine'));
+
+  writeFileSync(join(dir, 'AGENTS.md'), `${readFileSync(join(dir, 'AGENTS.md'), 'utf8')}\nkeep me\n`);
+  assert.equal(cli('--repo', `file://${origin}`, '--dir', dir).status, 0);
+  assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /keep me/);
+
+  const taken = join(home, 'taken');
+  writeIn(taken, { 'note.txt': 'mine' });
+  assert.equal(cli('--repo', `file://${origin}`, '--dir', taken).status, 1);
+  assert.equal(readFileSync(join(taken, 'note.txt'), 'utf8'), 'mine');
+
+  assert.equal(cli('undo').status, 0);
+  assert.ok(!existsSync(join(home, '.my-team')));
+  assert.ok(!existsSync(join(home, '.claude/CLAUDE.md')));
+});

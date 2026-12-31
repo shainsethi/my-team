@@ -3,27 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>my team, shared rules and 11 agents for four coding tools</title>
+  <title>My team, shared rules and 11 agents for four coding tools</title>
   <meta name="description" content="One local folder that wires Claude, Codex, Gemini and Kiro to shared coding checklists, 11 role-split agents, automated checks and a two-strike learning loop.">
+  <meta name="theme-color" content="#0d0a14">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0a14'/%3E%3Cpath d='M8 22V10h3.2l4.8 7.2L20.8 10H24v12h-3v-7.1l-4.2 6.2h-1.6L11 14.9V22H8z' fill='%23f5ad4e'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <a class="skip" href="#main">skip to content</a>
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="masthead">
-    <nav class="container masthead__inner" aria-label="primary">
+    <nav class="container masthead__inner" aria-label="Primary">
       <ul class="masthead__links masthead__links--start">
-        <li><a href="#tools">four tools</a></li>
-        <li><a href="#workflow">workflow</a></li>
-        <li><a href="#measured">measured</a></li>
+        <li><a href="#tools">Four tools</a></li>
+        <li><a href="#workflow">Workflow</a></li>
+        <li><a href="#measured">Measured</a></li>
       </ul>
-      <a class="masthead__name" href="#main" aria-label="my team home">my team</a>
+      <a class="masthead__name" href="#main" aria-label="My team home">My team</a>
       <ul class="masthead__links masthead__links--end">
-        <li><a href="#install">setup</a></li>
-        <li><a href="https://github.com/shainsethi/my-team">github</a></li>
+        <li><a href="#install">Setup</a></li>
+        <li><a href="https://github.com/shainsethi/my-team">GitHub</a></li>
       </ul>
     </nav>
   </header>
@@ -33,20 +35,20 @@
       <div class="container hero__grid">
         <div class="hero__copy">
           <h1 id="hero-title" class="hero__head">
-            one folder, four tools that <span class="verb">remember</span>.
+            One folder, four tools that <span class="verb">remember</span>.
           </h1>
           <p class="hero__lead">
             Shared checklists, 11 agents and checks for Claude, Codex, Gemini and Kiro.
           </p>
-          <div class="cmd" tabindex="0">
+          <div class="cmd" tabindex="0" role="region" aria-label="Setup commands">
             <pre><code id="install-cmd">git clone https://github.com/shainsethi/my-team.git
 cd my-team
 node setup.mjs</code></pre>
           </div>
           <div class="action-group">
             <div class="hero__actions">
-              <button class="btn btn--primary" type="button" data-copy-target="install-cmd" data-copy-status="copy-status">copy setup command</button>
-              <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/AGENTS.md">read the rules</a>
+              <button class="btn btn--primary" type="button" data-copy-target="install-cmd" data-copy-status="copy-status">Copy setup command</button>
+              <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/AGENTS.md">Read AGENTS.md</a>
             </div>
             <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
           </div>
@@ -54,7 +56,7 @@ node setup.mjs</code></pre>
 
         <figure class="trace" aria-label="Execution trace comparing a plain coding chat with my-team">
           <div class="trace__before">
-            <span class="trace__label">without my team</span>
+            <span class="trace__label">Without my-team</span>
             <ul class="trace__drift">
               <li>repeat rules</li>
               <li>edits blind</li>
@@ -64,7 +66,7 @@ node setup.mjs</code></pre>
           </div>
 
           <div class="trace__after">
-            <span class="trace__label trace__label--active">with my team</span>
+            <span class="trace__label trace__label--active">With my-team</span>
             <ol class="trace__list">
               <li class="trace__item">
                 <span class="trace__cmd">AGENTS.md</span>
@@ -86,7 +88,7 @@ node setup.mjs</code></pre>
           </div>
 
           <figcaption class="trace__caption">
-            Read <code>AGENTS.md</code> first; needs git, Node 22+ and gitleaks. Undo with <code>node setup.mjs undo</code>.
+            Read <code>AGENTS.md</code> first. Needs git, Node 22+ and gitleaks.
           </figcaption>
         </figure>
       </div>
@@ -95,30 +97,30 @@ node setup.mjs</code></pre>
     <section id="tools" class="section-tools" aria-labelledby="tools-title">
       <div class="container">
         <div class="head-block">
-          <h2 id="tools-title">four tools, one link.</h2>
+          <h2 id="tools-title">Four tools, one link.</h2>
           <p class="lead">One command links <code>~/.my-team</code> without replacing your files.</p>
         </div>
 
         <ul class="tool-rows">
           <li class="tool-row">
-            <span class="tool-row__name">claude code</span>
+            <span class="tool-row__name">Claude Code</span>
             <span class="tool-row__wired"><code>CLAUDE.md</code>, skills and 11 agents per account.</span>
-            <span class="tool-row__note">keeps existing file</span>
+            <span class="tool-row__note">Keeps existing file</span>
           </li>
           <li class="tool-row">
-            <span class="tool-row__name">codex</span>
+            <span class="tool-row__name">Codex</span>
             <span class="tool-row__wired"><code>~/.codex/AGENTS.md</code> and shared skills.</span>
-            <span class="tool-row__note">links when installed</span>
+            <span class="tool-row__note">Links when installed</span>
           </li>
           <li class="tool-row">
-            <span class="tool-row__name">gemini</span>
+            <span class="tool-row__name">Gemini</span>
             <span class="tool-row__wired"><code>AGENTS.md</code> and translated 11-agent tool names.</span>
-            <span class="tool-row__note">keeps read-only roles</span>
+            <span class="tool-row__note">Keeps read-only roles</span>
           </li>
           <li class="tool-row">
-            <span class="tool-row__name">kiro</span>
+            <span class="tool-row__name">Kiro</span>
             <span class="tool-row__wired"><code>~/.kiro/steering/AGENTS.md</code> and shared skills.</span>
-            <span class="tool-row__note">links when installed</span>
+            <span class="tool-row__note">Links when installed</span>
           </li>
         </ul>
 
@@ -129,39 +131,39 @@ node setup.mjs</code></pre>
     <section id="workflow" class="section-workflow" aria-labelledby="workflow-title">
       <div class="container stack-grid">
         <div class="stack-sticky">
-          <h2 id="workflow-title">one prompt, one checklist.</h2>
+          <h2 id="workflow-title">One prompt, one checklist.</h2>
           <p class="lead">Speak plainly. It picks steps, roles and checks.</p>
         </div>
 
         <div class="stack-panels">
           <article class="panel">
             <div class="panel__head">
-              <h3>prompt to checklist</h3>
-              <span class="panel__sub">rules stay under 1,000 words</span>
+              <h3>Prompt to checklist</h3>
+              <span class="panel__sub">Rules stay under 1,000 words</span>
             </div>
             <table class="map-table">
               <thead>
                 <tr>
-                  <th scope="col">you say</th>
-                  <th scope="col">opens</th>
+                  <th scope="col">You say</th>
+                  <th scope="col">Opens</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td data-label="you say">“build an app that does X”</td>
-                  <td class="mono" data-label="opens">steps/new-app.md</td>
+                  <td data-label="You say">“build an app that does X”</td>
+                  <td class="mono" data-label="Opens">steps/new-app.md</td>
                 </tr>
                 <tr>
-                  <td data-label="you say">“add LinkedIn links to posts”</td>
-                  <td class="mono" data-label="opens">steps/feature.md</td>
+                  <td data-label="You say">“add LinkedIn links to posts”</td>
+                  <td class="mono" data-label="Opens">steps/feature.md</td>
                 </tr>
                 <tr>
-                  <td data-label="you say">“this is broken”</td>
-                  <td class="mono" data-label="opens">steps/fix-bug.md</td>
+                  <td data-label="You say">“this is broken”</td>
+                  <td class="mono" data-label="Opens">steps/fix-bug.md</td>
                 </tr>
                 <tr>
-                  <td data-label="you say">“limit is full, continue in Codex”</td>
-                  <td class="mono" data-label="opens">skills/handoff/SKILL.md</td>
+                  <td data-label="You say">“limit is full, continue in Codex”</td>
+                  <td class="mono" data-label="Opens">skills/handoff/SKILL.md</td>
                 </tr>
               </tbody>
             </table>
@@ -169,37 +171,37 @@ node setup.mjs</code></pre>
 
           <article class="panel">
             <div class="panel__head">
-              <h3>eleven specialist agents</h3>
-              <span class="panel__sub">nothing goes public without your ok</span>
+              <h3>Eleven specialist agents</h3>
+              <span class="panel__sub">Nothing goes public without your OK</span>
             </div>
             <table class="map-table">
               <thead>
                 <tr>
-                  <th scope="col">group</th>
-                  <th scope="col">roles</th>
-                  <th scope="col">edits</th>
+                  <th scope="col">Group</th>
+                  <th scope="col">Roles</th>
+                  <th scope="col">Edits</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="role-name" data-label="group">decide</td>
-                  <td data-label="roles">product-manager, tech-lead, market-researcher</td>
-                  <td data-label="edits">no</td>
+                  <td class="role-name" data-label="Group">Decide</td>
+                  <td data-label="Roles">product-manager, tech-lead, market-researcher</td>
+                  <td data-label="Edits">No</td>
                 </tr>
                 <tr>
-                  <td class="role-name" data-label="group">design</td>
-                  <td data-label="roles">ui-designer, ux-reviewer, beginner-tester</td>
-                  <td data-label="edits">ui-designer</td>
+                  <td class="role-name" data-label="Group">Design</td>
+                  <td data-label="Roles">ui-designer, ux-reviewer, beginner-tester</td>
+                  <td data-label="Edits">ui-designer</td>
                 </tr>
                 <tr>
-                  <td class="role-name" data-label="group">build</td>
-                  <td data-label="roles">developer, qa-tester, code-reviewer</td>
-                  <td data-label="edits">developer</td>
+                  <td class="role-name" data-label="Group">Build</td>
+                  <td data-label="Roles">developer, qa-tester, code-reviewer</td>
+                  <td data-label="Edits">developer</td>
                 </tr>
                 <tr>
-                  <td class="role-name" data-label="group">launch</td>
-                  <td data-label="roles">aso-seo-specialist, content-creator</td>
-                  <td data-label="edits">drafts only</td>
+                  <td class="role-name" data-label="Group">Launch</td>
+                  <td data-label="Roles">aso-seo-specialist, content-creator</td>
+                  <td data-label="Edits">content-creator (drafts)</td>
                 </tr>
               </tbody>
             </table>
@@ -207,13 +209,13 @@ node setup.mjs</code></pre>
 
           <article class="panel">
             <div class="panel__head">
-              <h3>two-strike learning</h3>
+              <h3>Two-strike learning</h3>
               <span class="panel__sub">20 lessons max per topic, 10 per agent</span>
             </div>
             <dl class="strike-list">
               <div class="strike-row">
                 <dt>1st mistake</dt>
-                <dd>One line in <code>lessons/</code> under “Read when”. <code>beginner-tester</code> stays blank so it tests cold.</dd>
+                <dd>One line in <code>lessons/</code> under “Read when”. beginner-tester stays blank so it tests cold.</dd>
               </div>
               <div class="strike-row">
                 <dt>2nd mistake</dt>
@@ -228,7 +230,7 @@ node setup.mjs</code></pre>
     <section id="measured" class="section-measured" aria-labelledby="measured-title">
       <div class="container">
         <div class="head-block">
-          <h2 id="measured-title">partly proven, in numbers.</h2>
+          <h2 id="measured-title">Partly proven, in numbers.</h2>
           <p class="lead">Zero real coding jobs had run through <code>steps/</code> on 28 Dec 2026.</p>
         </div>
 
@@ -252,37 +254,37 @@ node setup.mjs</code></pre>
     <section id="install" class="section-install" aria-labelledby="install-title">
       <div class="container">
         <div class="head-block">
-          <h2 id="install-title">link it, or run one check.</h2>
+          <h2 id="install-title">Link it, or run one check.</h2>
           <p class="lead">Wire up every chat, or run one standalone <code>kit/</code> check first.</p>
         </div>
 
         <div class="switcher" data-switch>
-          <div class="tabs" role="tablist" aria-label="setup options">
-            <button class="tab" type="button" role="tab" id="tab-full" aria-selected="true" aria-controls="panel-full">wire up chats</button>
-            <button class="tab" type="button" role="tab" id="tab-kit" aria-selected="false" aria-controls="panel-kit" tabindex="-1">one check first</button>
+          <div class="tabs" role="tablist" aria-label="Setup options">
+            <button class="tab" type="button" role="tab" id="tab-full" aria-selected="true" aria-controls="panel-full">Wire up chats</button>
+            <button class="tab" type="button" role="tab" id="tab-kit" aria-selected="false" aria-controls="panel-kit" tabindex="-1">One check first</button>
           </div>
 
           <div class="install-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
             <div class="install-panel__col">
-              <h3 class="install-panel__title">inspect, link and undo</h3>
-              <p class="install-panel__text">Edit <code>AGENTS.md</code> first, then run setup. Personal skills stay in <code>other-skills/</code>.</p>
+              <h3 class="install-panel__title">Inspect, link and undo</h3>
+              <p class="install-panel__text">Needs git, Node 22+ and gitleaks. Edit <code>AGENTS.md</code> first; undo anytime with <code>node setup.mjs undo</code>.</p>
               <pre class="panel-code" tabindex="0"><code id="full-cmd">git clone https://github.com/shainsethi/my-team.git
 cd my-team
 node setup.mjs</code></pre>
               <div class="action-group">
                 <div class="hero__actions">
-                  <button class="btn btn--primary" type="button" data-copy-target="full-cmd" data-copy-status="full-copy-status">copy setup command</button>
-                  <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team">open repository</a>
+                  <button class="btn btn--primary" type="button" data-copy-target="full-cmd" data-copy-status="full-copy-status">Copy setup command</button>
+                  <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team">Open repository</a>
                 </div>
                 <p class="copy-status" id="full-copy-status" role="status" aria-live="polite"></p>
               </div>
             </div>
             <div class="install-panel__col">
-              <h3 class="install-panel__title">tested before commits</h3>
-              <p class="install-panel__text">Pre-commit hooks scan secrets, block private words and run tests.</p>
+              <h3 class="install-panel__title">Tested before commits</h3>
+              <p class="install-panel__text">Pre-commit hooks scan secrets, block private words and run tests. Personal skills stay in <code>other-skills/</code>.</p>
               <pre class="panel-code" tabindex="0"><code>$ node --test setup.test.mjs
-<span class="output__ok">tests 31</span>
-<span class="output__ok">pass  31</span>
+<span class="output__ok">tests 32</span>
+<span class="output__ok">pass  32</span>
 fail  0
 
 $ gitleaks git --staged --no-banner
@@ -292,19 +294,19 @@ $ gitleaks git --staged --no-banner
 
           <div class="install-panel" role="tabpanel" id="panel-kit" aria-labelledby="tab-kit" hidden>
             <div class="install-panel__col">
-              <h3 class="install-panel__title">run kit/ standalone</h3>
-              <p class="install-panel__text"><code>add.mjs</code> writes safety checks into an Expo repo; <code>python.py</code> inspects a Python folder (needs <code>uv</code>).</p>
+              <h3 class="install-panel__title">Run kit/ standalone</h3>
+              <p class="install-panel__text">From a cloned folder: <code>add.mjs</code> adds checks to Expo; <code>python.py</code> scans Python (needs <code>uv</code>).</p>
               <pre class="panel-code" tabindex="0"><code># Expo (React Native) app
 node ./kit/add.mjs ~/path/to/expo-app
 
 # Python folder (about 5 seconds)
 python3 ./kit/python.py ~/path/to/folder</code></pre>
               <div class="hero__actions">
-                <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/kit/README.md">read kit docs</a>
+                <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/kit/README.md">Read kit docs</a>
               </div>
             </div>
             <div class="install-panel__col">
-              <h3 class="install-panel__title">planted-bug checks</h3>
+              <h3 class="install-panel__title">Planted-bug checks</h3>
               <p class="install-panel__text">Plants bugs in risky files and lists missed ones.</p>
               <pre class="panel-code" tabindex="0"><code># Python folder (standalone)
 python3 ./kit/python.py ~/path/to/folder --bugs price.py
@@ -324,10 +326,10 @@ npm run bugs -- src/lib/price.ts</code></pre>
         Available under the MIT licence. Bundled skills keep their licences in <code>README.md</code>.
       </p>
       <ul class="colophon__links">
-        <li><a href="https://github.com/shainsethi/my-team">repository</a></li>
+        <li><a href="https://github.com/shainsethi/my-team">Repository</a></li>
         <li><a href="https://github.com/shainsethi/my-team/blob/main/AGENTS.md">AGENTS.md</a></li>
-        <li><a href="https://github.com/shainsethi/my-team/blob/main/CONTRIBUTING.md">contributing</a></li>
-        <li><a href="https://github.com/shainsethi/my-team/blob/main/LICENSE">mit licence</a></li>
+        <li><a href="https://github.com/shainsethi/my-team/blob/main/CONTRIBUTING.md">Contributing</a></li>
+        <li><a href="https://github.com/shainsethi/my-team/blob/main/LICENSE">MIT licence</a></li>
       </ul>
     </div>
   </footer>
@@ -340,9 +342,9 @@ npm run bugs -- src/lib/price.ts</code></pre>
       btn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(target.textContent.trim());
-          status.textContent = 'copied to clipboard';
+          status.textContent = 'Copied to clipboard';
         } catch {
-          status.textContent = 'select and copy the commands above';
+          status.textContent = 'Select and copy the commands above';
         }
       });
     });
@@ -361,6 +363,8 @@ npm run bugs -- src/lib/price.ts</code></pre>
       tabs.forEach((tab, i) => {
         tab.addEventListener('click', () => activate(i));
         tab.addEventListener('keydown', (e) => {
+          if (e.key === 'Home') { e.preventDefault(); activate(0); tabs[0].focus(); return; }
+          if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1); tabs[tabs.length - 1].focus(); return; }
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
           e.preventDefault();
           const next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;

@@ -1,0 +1,23 @@
+{
+  "name": "@shainsethi/my-team",
+  "version": "1.0.0",
+  "description": "One local folder that gives Claude, Codex, Gemini and Kiro the same coding rules, steps, 11 agents and checks",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "my-team": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shainsethi/my-team.git"
+  },
+  "homepage": "https://shainsethi.github.io/my-team/"
+}

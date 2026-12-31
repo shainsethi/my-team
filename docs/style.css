@@ -1,6 +1,6 @@
 /* Hallmark · shape: Feature Stack · genre: atmospheric · theme: Lumen (deal 2/3, seed static-github-pages-my-team-a484·49700a08·2026-12-31·r0, drop: lumen night) · job: try · draw: 3a1637
  * hero: Counter · nav: masthead · footer: colophon block · imagery: product diagram in hero · signature: live before-and-after execution trace over the blueprint grid beside copyable setup
- * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+ * axes: dark/grotesk/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, cut stacked lumen banner and extra chrome to put copyable setup beside one vertical before/after trace */
 /* Hallmark · waive 38iii · one verb in the hero headline only · Lumen names one rose verb with a 1px underline as its display signature on this my-team page */
 /* Hallmark · waive 47c · one blueprint grid inside the my-team execution-trace well, never under prose · Lumen uses a 48px blueprint grid as genuine diagram geometry */
@@ -23,25 +23,13 @@ figure {
 
 h1,
 h2,
-h3,
-nav a,
-th,
-.btn,
-.tab,
-.masthead__name,
-.tool-row__note {
-  text-transform: lowercase;
-}
-
-h1,
-h2,
 h3 {
-  font-weight: 400;
+  font-weight: var(--display-weight);
 }
 
 h2 {
-  font-size: var(--text-display-s);
-  line-height: 0.98;
+  font-size: var(--text-section);
+  line-height: 1.05;
 }
 
 .skip {
@@ -108,7 +96,8 @@ h2 {
   align-items: center;
   min-height: 44px;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
   line-height: 1;
   color: var(--color-ink);
   text-decoration: none;
@@ -136,9 +125,9 @@ h2 {
 }
 
 .hero__head {
-  font-size: clamp(3rem, 4.8vw + 0.5rem, 5.25rem);
-  line-height: 0.96;
-  max-width: 12ch;
+  font-size: clamp(2.5rem, 4.2vw + 0.5rem, 4.5rem);
+  line-height: 1.02;
+  max-width: 14ch;
   color: var(--color-ink);
 }
 
@@ -170,6 +159,8 @@ h2 {
 }
 
 .cmd {
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-md);
   background: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule-2);
@@ -280,10 +271,10 @@ h2 {
 
 .trace__label {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: 1;
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  line-height: 1.1;
   color: var(--color-muted);
-  text-transform: lowercase;
 }
 
 .trace__label--active {
@@ -364,10 +355,14 @@ h2 {
   padding-top: var(--section-gap);
 }
 
+code {
+  font-family: var(--font-outlier);
+}
+
 p code,
 dd code,
-span code {
-  font-family: var(--font-outlier);
+span code,
+figcaption code {
   font-size: 0.9em;
   color: var(--color-ink);
 }
@@ -403,10 +398,10 @@ span code {
 
 .tool-row__name {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: 1.1;
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  line-height: 1.15;
   color: var(--color-ink);
-  text-transform: lowercase;
 }
 
 .tool-row__wired {
@@ -513,14 +508,14 @@ span code {
   padding-bottom: 0;
 }
 
-.mono {
+.map-table td.mono {
   font-family: var(--font-outlier);
   font-size: var(--text-xs);
   color: var(--color-accent);
   white-space: nowrap;
 }
 
-.role-name {
+.map-table td.role-name {
   color: var(--color-ink);
   font-weight: 500;
   white-space: nowrap;
@@ -578,8 +573,9 @@ span code {
 
 .figure-item__num {
   font-family: var(--font-display);
-  font-size: var(--text-display);
-  line-height: 0.94;
+  font-size: var(--text-display-s);
+  font-weight: var(--display-weight);
+  line-height: 1;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -605,14 +601,19 @@ span code {
 .tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  justify-self: start;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
 }
 
 .tab {
   min-height: 44px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-pill);
-  border: var(--rule-hair) solid var(--color-rule-2);
+  padding: 0 var(--space-md);
+  border-radius: calc(var(--radius-card) - 2px);
+  border: var(--rule-hair) solid transparent;
   background: transparent;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
@@ -623,8 +624,7 @@ span code {
 }
 
 .tab:hover {
-  background: var(--color-paper-2);
-  border-color: var(--color-ink-2);
+  background: var(--color-paper-3);
   color: var(--color-ink);
 }
 
@@ -645,6 +645,7 @@ span code {
 }
 
 .install-panel__col {
+  min-width: 0;
   padding: var(--space-xl);
   display: grid;
   gap: var(--space-md);
@@ -667,10 +668,17 @@ span code {
   max-width: 48ch;
 }
 
+@media (min-width: 60.01rem) {
+  .install-panel__text {
+    min-height: 2lh;
+  }
+}
+
 .panel-code {
   margin: 0;
   padding: var(--space-md);
   background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-2);
   border-radius: var(--radius-card);
   font-family: var(--font-outlier);
   font-size: var(--text-xs);
@@ -793,12 +801,6 @@ span code {
     padding: var(--space-md);
   }
 
-  .cmd pre,
-  .panel-code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
   .map-table thead {
     position: absolute;
     width: 1px;
@@ -837,7 +839,7 @@ span code {
     font-weight: 400;
   }
 
-  .mono {
+  .map-table td.mono {
     white-space: normal;
   }
 }

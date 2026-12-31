@@ -2,10 +2,12 @@
 
 One folder that makes Claude, Codex, Gemini and Kiro follow the same rules, steps and 11 role-split agents. It holds the checklists for each coding job, the checks they have to pass before saying "done", and the mistakes I already corrected, so I don't repeat myself in every new chat.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
-  <img src="map.svg" width="460" alt="Run node setup.mjs once for Claude, Codex, Gemini and Kiro. 1: You ask in plain words; AI says the goal back first. 2: AGENTS.md opens steps/, skills/ and lessons/. 3: Small job in chat, big job uses 11 in agents/. 4: Runs kit/ checks and tests before done. If you correct it, the first time adds to lessons/ and a repeat adds a kit/ check, feeding back to step 2.">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
+    <img src="map.svg" width="460" alt="Run node setup.mjs once for Claude, Codex, Gemini and Kiro. 1: You ask in plain words; AI says the goal back first. 2: AGENTS.md opens steps/, skills/ and lessons/. 3: Small job in chat, big job uses 11 in agents/. 4: Runs kit/ checks and tests before done. If you correct it, the first time adds to lessons/ and a repeat adds a kit/ check, feeding back to step 2.">
+  </picture>
+</p>
 
 ## Set it up
 

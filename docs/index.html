@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>my team, shared rules and 11 agents for four coding tools</title>
+  <meta name="description" content="One local folder that wires Claude, Codex, Gemini and Kiro to shared coding checklists, 11 role-split agents, automated checks and a two-strike learning loop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+
+  <header class="masthead">
+    <nav class="container masthead__inner" aria-label="primary">
+      <ul class="masthead__links masthead__links--start">
+        <li><a href="#tools">four tools</a></li>
+        <li><a href="#workflow">workflow</a></li>
+        <li><a href="#measured">measured</a></li>
+      </ul>
+      <a class="masthead__name" href="#main" aria-label="my team home">my team</a>
+      <ul class="masthead__links masthead__links--end">
+        <li><a href="#install">setup</a></li>
+        <li><a href="https://github.com/shainsethi/my-team">github</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 id="hero-title" class="hero__head">
+            one folder, four tools that <span class="verb">remember</span>.
+          </h1>
+          <p class="hero__lead">
+            Shared checklists, 11 agents and checks for Claude, Codex, Gemini and Kiro.
+          </p>
+          <div class="cmd" tabindex="0">
+            <pre><code id="install-cmd">git clone https://github.com/shainsethi/my-team.git
+cd my-team
+node setup.mjs</code></pre>
+          </div>
+          <div class="action-group">
+            <div class="hero__actions">
+              <button class="btn btn--primary" type="button" data-copy-target="install-cmd" data-copy-status="copy-status">copy setup command</button>
+              <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/AGENTS.md">read the rules</a>
+            </div>
+            <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <figure class="trace" aria-label="Execution trace comparing a plain coding chat with my-team">
+          <div class="trace__before">
+            <span class="trace__label">without my team</span>
+            <ul class="trace__drift">
+              <li>repeat rules</li>
+              <li>edits blind</li>
+              <li>claims “done”</li>
+              <li>bug returns</li>
+            </ul>
+          </div>
+
+          <div class="trace__after">
+            <span class="trace__label trace__label--active">with my team</span>
+            <ol class="trace__list">
+              <li class="trace__item">
+                <span class="trace__cmd">AGENTS.md</span>
+                <span class="trace__detail">Repeats the goal first, opens one <code>steps/</code> checklist.</span>
+              </li>
+              <li class="trace__item">
+                <span class="trace__cmd">lessons/ + skills/</span>
+                <span class="trace__detail">Loads only matching lessons and skills.</span>
+              </li>
+              <li class="trace__item">
+                <span class="trace__cmd">11 agents/</span>
+                <span class="trace__detail">Small jobs stay in chat; big ones split roles.</span>
+              </li>
+              <li class="trace__item">
+                <span class="trace__cmd">kit/ checks</span>
+                <span class="trace__detail">Shows real test output; repeats become checks.</span>
+              </li>
+            </ol>
+          </div>
+
+          <figcaption class="trace__caption">
+            Read <code>AGENTS.md</code> first; needs git, Node 22+ and gitleaks. Undo with <code>node setup.mjs undo</code>.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tools" class="section-tools" aria-labelledby="tools-title">
+      <div class="container">
+        <div class="head-block">
+          <h2 id="tools-title">four tools, one link.</h2>
+          <p class="lead">One command links <code>~/.my-team</code> without replacing your files.</p>
+        </div>
+
+        <ul class="tool-rows">
+          <li class="tool-row">
+            <span class="tool-row__name">claude code</span>
+            <span class="tool-row__wired"><code>CLAUDE.md</code>, skills and 11 agents per account.</span>
+            <span class="tool-row__note">keeps existing file</span>
+          </li>
+          <li class="tool-row">
+            <span class="tool-row__name">codex</span>
+            <span class="tool-row__wired"><code>~/.codex/AGENTS.md</code> and shared skills.</span>
+            <span class="tool-row__note">links when installed</span>
+          </li>
+          <li class="tool-row">
+            <span class="tool-row__name">gemini</span>
+            <span class="tool-row__wired"><code>AGENTS.md</code> and translated 11-agent tool names.</span>
+            <span class="tool-row__note">keeps read-only roles</span>
+          </li>
+          <li class="tool-row">
+            <span class="tool-row__name">kiro</span>
+            <span class="tool-row__wired"><code>~/.kiro/steering/AGENTS.md</code> and shared skills.</span>
+            <span class="tool-row__note">links when installed</span>
+          </li>
+        </ul>
+
+        <p class="req-note">Tested on Linux; headless phone browser in <code>tools/uitest/</code> is Linux only.</p>
+      </div>
+    </section>
+
+    <section id="workflow" class="section-workflow" aria-labelledby="workflow-title">
+      <div class="container stack-grid">
+        <div class="stack-sticky">
+          <h2 id="workflow-title">one prompt, one checklist.</h2>
+          <p class="lead">Speak plainly. It picks steps, roles and checks.</p>
+        </div>
+
+        <div class="stack-panels">
+          <article class="panel">
+            <div class="panel__head">
+              <h3>prompt to checklist</h3>
+              <span class="panel__sub">rules stay under 1,000 words</span>
+            </div>
+            <table class="map-table">
+              <thead>
+                <tr>
+                  <th scope="col">you say</th>
+                  <th scope="col">opens</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="you say">“build an app that does X”</td>
+                  <td class="mono" data-label="opens">steps/new-app.md</td>
+                </tr>
+                <tr>
+                  <td data-label="you say">“add LinkedIn links to posts”</td>
+                  <td class="mono" data-label="opens">steps/feature.md</td>
+                </tr>
+                <tr>
+                  <td data-label="you say">“this is broken”</td>
+                  <td class="mono" data-label="opens">steps/fix-bug.md</td>
+                </tr>
+                <tr>
+                  <td data-label="you say">“limit is full, continue in Codex”</td>
+                  <td class="mono" data-label="opens">skills/handoff/SKILL.md</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="panel">
+            <div class="panel__head">
+              <h3>eleven specialist agents</h3>
+              <span class="panel__sub">nothing goes public without your ok</span>
+            </div>
+            <table class="map-table">
+              <thead>
+                <tr>
+                  <th scope="col">group</th>
+                  <th scope="col">roles</th>
+                  <th scope="col">edits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="role-name" data-label="group">decide</td>
+                  <td data-label="roles">product-manager, tech-lead, market-researcher</td>
+                  <td data-label="edits">no</td>
+                </tr>
+                <tr>
+                  <td class="role-name" data-label="group">design</td>
+                  <td data-label="roles">ui-designer, ux-reviewer, beginner-tester</td>
+                  <td data-label="edits">ui-designer</td>
+                </tr>
+                <tr>
+                  <td class="role-name" data-label="group">build</td>
+                  <td data-label="roles">developer, qa-tester, code-reviewer</td>
+                  <td data-label="edits">developer</td>
+                </tr>
+                <tr>
+                  <td class="role-name" data-label="group">launch</td>
+                  <td data-label="roles">aso-seo-specialist, content-creator</td>
+                  <td data-label="edits">drafts only</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="panel">
+            <div class="panel__head">
+              <h3>two-strike learning</h3>
+              <span class="panel__sub">20 lessons max per topic, 10 per agent</span>
+            </div>
+            <dl class="strike-list">
+              <div class="strike-row">
+                <dt>1st mistake</dt>
+                <dd>One line in <code>lessons/</code> under “Read when”. <code>beginner-tester</code> stays blank so it tests cold.</dd>
+              </div>
+              <div class="strike-row">
+                <dt>2nd mistake</dt>
+                <dd>The <code>correct</code> skill adds a <code>kit/</code> check and deletes the line.</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="measured" class="section-measured" aria-labelledby="measured-title">
+      <div class="container">
+        <div class="head-block">
+          <h2 id="measured-title">partly proven, in numbers.</h2>
+          <p class="lead">Zero real coding jobs had run through <code>steps/</code> on 28 Dec 2026.</p>
+        </div>
+
+        <div class="figures">
+          <div class="figure-item">
+            <span class="figure-item__num">1<span class="figure-item__denom">/ 35</span></span>
+            <p class="figure-item__desc">Skill runs needing a manual name (26 to 28 Dec), down from 83/150.</p>
+          </div>
+          <div class="figure-item">
+            <span class="figure-item__num">12<span class="figure-item__denom">/ 12</span></span>
+            <p class="figure-item__desc">Replayed real prompts opening the right file after one writing rule.</p>
+          </div>
+          <div class="figure-item">
+            <span class="figure-item__num">68<span class="figure-item__denom">/ 100</span></span>
+            <p class="figure-item__desc">Codex review on 30 Dec before fixes; not re-scored yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section-install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="head-block">
+          <h2 id="install-title">link it, or run one check.</h2>
+          <p class="lead">Wire up every chat, or run one standalone <code>kit/</code> check first.</p>
+        </div>
+
+        <div class="switcher" data-switch>
+          <div class="tabs" role="tablist" aria-label="setup options">
+            <button class="tab" type="button" role="tab" id="tab-full" aria-selected="true" aria-controls="panel-full">wire up chats</button>
+            <button class="tab" type="button" role="tab" id="tab-kit" aria-selected="false" aria-controls="panel-kit" tabindex="-1">one check first</button>
+          </div>
+
+          <div class="install-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+            <div class="install-panel__col">
+              <h3 class="install-panel__title">inspect, link and undo</h3>
+              <p class="install-panel__text">Edit <code>AGENTS.md</code> first, then run setup. Personal skills stay in <code>other-skills/</code>.</p>
+              <pre class="panel-code" tabindex="0"><code id="full-cmd">git clone https://github.com/shainsethi/my-team.git
+cd my-team
+node setup.mjs</code></pre>
+              <div class="action-group">
+                <div class="hero__actions">
+                  <button class="btn btn--primary" type="button" data-copy-target="full-cmd" data-copy-status="full-copy-status">copy setup command</button>
+                  <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team">open repository</a>
+                </div>
+                <p class="copy-status" id="full-copy-status" role="status" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="install-panel__col">
+              <h3 class="install-panel__title">tested before commits</h3>
+              <p class="install-panel__text">Pre-commit hooks scan secrets, block private words and run tests.</p>
+              <pre class="panel-code" tabindex="0"><code>$ node --test setup.test.mjs
+<span class="output__ok">tests 31</span>
+<span class="output__ok">pass  31</span>
+fail  0
+
+$ gitleaks git --staged --no-banner
+<span class="output__ok">no leaks found</span></code></pre>
+            </div>
+          </div>
+
+          <div class="install-panel" role="tabpanel" id="panel-kit" aria-labelledby="tab-kit" hidden>
+            <div class="install-panel__col">
+              <h3 class="install-panel__title">run kit/ standalone</h3>
+              <p class="install-panel__text"><code>add.mjs</code> writes safety checks into an Expo repo; <code>python.py</code> inspects a Python folder (needs <code>uv</code>).</p>
+              <pre class="panel-code" tabindex="0"><code># Expo (React Native) app
+node ./kit/add.mjs ~/path/to/expo-app
+
+# Python folder (about 5 seconds)
+python3 ./kit/python.py ~/path/to/folder</code></pre>
+              <div class="hero__actions">
+                <a class="btn btn--secondary" href="https://github.com/shainsethi/my-team/blob/main/kit/README.md">read kit docs</a>
+              </div>
+            </div>
+            <div class="install-panel__col">
+              <h3 class="install-panel__title">planted-bug checks</h3>
+              <p class="install-panel__text">Plants bugs in risky files and lists missed ones.</p>
+              <pre class="panel-code" tabindex="0"><code># Python folder (standalone)
+python3 ./kit/python.py ~/path/to/folder --bugs price.py
+
+# Expo app (after kit/add.mjs)
+npm run bugs -- src/lib/price.ts</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div class="container">
+      <p class="colophon__text">
+        Available under the MIT licence. Bundled skills keep their licences in <code>README.md</code>.
+      </p>
+      <ul class="colophon__links">
+        <li><a href="https://github.com/shainsethi/my-team">repository</a></li>
+        <li><a href="https://github.com/shainsethi/my-team/blob/main/AGENTS.md">AGENTS.md</a></li>
+        <li><a href="https://github.com/shainsethi/my-team/blob/main/CONTRIBUTING.md">contributing</a></li>
+        <li><a href="https://github.com/shainsethi/my-team/blob/main/LICENSE">mit licence</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      const status = document.getElementById(btn.dataset.copyStatus);
+      if (!target || !status) return;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(target.textContent.trim());
+          status.textContent = 'copied to clipboard';
+        } catch {
+          status.textContent = 'select and copy the commands above';
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-switch]').forEach((root) => {
+      const tabs = [...root.querySelectorAll('[role="tab"]')];
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+      const activate = (index) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (panels[i]) panels[i].hidden = !active;
+        });
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => activate(i));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+          activate(next);
+          tabs[next].focus();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

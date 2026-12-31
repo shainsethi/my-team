@@ -41,9 +41,7 @@
             Shared checklists, 11 agents and checks for Claude, Codex, Gemini and Kiro.
           </p>
           <div class="cmd" tabindex="0" role="region" aria-label="Setup commands">
-            <pre><code id="install-cmd">git clone https://github.com/shainsethi/my-team.git
-cd my-team
-node setup.mjs</code></pre>
+            <pre><code id="install-cmd">npx @shainsethi/my-team</code></pre>
           </div>
           <div class="action-group">
             <div class="hero__actions">
@@ -88,7 +86,7 @@ node setup.mjs</code></pre>
           </div>
 
           <figcaption class="trace__caption">
-            Read <code>AGENTS.md</code> first. Needs git, Node 22+ and gitleaks.
+            Clones to <code>~/my-team</code> and links <code>AGENTS.md</code>. Needs git, Node 22+ and gitleaks.
           </figcaption>
         </figure>
       </div>
@@ -267,7 +265,7 @@ node setup.mjs</code></pre>
           <div class="install-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
             <div class="install-panel__col">
               <h3 class="install-panel__title">Inspect, link and undo</h3>
-              <p class="install-panel__text">Needs git, Node 22+ and gitleaks. Edit <code>AGENTS.md</code> first; undo anytime with <code>node setup.mjs undo</code>.</p>
+              <p class="install-panel__text">Use <code>npx @shainsethi/my-team</code>, or clone and edit <code>AGENTS.md</code> first. Undo with <code>node setup.mjs undo</code>.</p>
               <pre class="panel-code" tabindex="0"><code id="full-cmd">git clone https://github.com/shainsethi/my-team.git
 cd my-team
 node setup.mjs</code></pre>

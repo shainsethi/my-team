@@ -11,7 +11,13 @@ One folder that makes Claude, Codex, Gemini and Kiro follow the same rules, step
 
 ## Set it up
 
-You need git, [Node](https://nodejs.org) 22 or newer, and [gitleaks](https://github.com/gitleaks/gitleaks), which checks for passwords before each commit in this folder. Read [`AGENTS.md`](AGENTS.md) first and change any rule you disagree with, then run:
+You need git, [Node](https://nodejs.org) 22 or newer, and [gitleaks](https://github.com/gitleaks/gitleaks), which checks for passwords before each commit in this folder. Read [`AGENTS.md`](AGENTS.md) first, then run:
+
+```bash
+npx @shainsethi/my-team
+```
+
+That clones this repo into `~/my-team` and runs `node setup.mjs`. Or clone manually if you want to edit [`AGENTS.md`](AGENTS.md) before linking:
 
 ```bash
 git clone https://github.com/shainsethi/my-team.git
@@ -19,7 +25,7 @@ cd my-team
 node setup.mjs
 ```
 
-`node setup.mjs` links this folder to `~/.my-team` and wires up every Claude, Codex, Gemini and Kiro chat on your computer. It prints what it connected and never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add. To undo everything, run `node setup.mjs undo`.
+`node setup.mjs` links this folder to `~/.my-team` and wires up every Claude, Codex, Gemini and Kiro chat on your computer. It prints what it connected and never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add. To undo everything, run `npx @shainsethi/my-team undo` or `node setup.mjs undo`.
 
 I have only tried it on Linux. The headless phone browser ([`tools/uitest/`](tools/uitest)) used by some agents also runs only on Linux.
 

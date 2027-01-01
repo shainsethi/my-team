@@ -1,159 +1,87 @@
 # My team
 
-One folder that makes Claude, Codex, Gemini and Kiro follow the same rules, steps and 11 role-split agents. It holds the checklists for each coding job, the checks they have to pass before saying "done", and the mistakes I already corrected, so I don't repeat myself in every new chat.
+One folder of rules, checklists and 11 agents that Claude Code, Codex, Gemini and Kiro all read, so every new chat works the same way. The full guide is at [shainsethi.github.io/my-team](https://shainsethi.github.io/my-team/).
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
-    <img src="map.svg" width="460" alt="Run node setup.mjs once for Claude, Codex, Gemini and Kiro. 1: You ask in plain words; AI says the goal back first. 2: AGENTS.md opens steps/, skills/ and lessons/. 3: Small job in chat, big job uses 11 in agents/. 4: Runs kit/ checks and tests before done. If you correct it, the first time adds to lessons/ and a repeat adds a kit/ check, feeding back to step 2.">
+    <img src="map.svg" width="460" alt="A chat. You: I want people to sign in. AI: Here is the plan, in three pieces. Is it OK? You: Yes. AI: First piece is ready. Try it. At the end, separate agents check it. You: You forgot dark mode. AI: Fixed, and noted for next time.">
   </picture>
 </p>
 
-## Set it up
-
-You need git, [Node](https://nodejs.org) 22 or newer, and [gitleaks](https://github.com/gitleaks/gitleaks), which checks for passwords before each commit in this folder. Read [`AGENTS.md`](AGENTS.md) first, then run:
+## Install
 
 ```bash
 npx @shainsethi/my-team
 ```
 
-That clones this repo into `~/my-team` and runs `node setup.mjs`. Or clone manually if you want to edit [`AGENTS.md`](AGENTS.md) before linking:
+You need git, [Node](https://nodejs.org) 22 or newer, and [gitleaks](https://github.com/gitleaks/gitleaks), which checks for passwords when you commit a change in `~/my-team`. I have only tried it on Linux.
 
-```bash
-git clone https://github.com/shainsethi/my-team.git
-cd my-team
-node setup.mjs
-```
+It downloads this repo to `~/my-team`, connects your AI tools to it, and asks four short questions about how you like things explained.
 
-`node setup.mjs` links this folder to `~/.my-team` and wires up every Claude, Codex, Gemini and Kiro chat on your computer. It prints what it connected and never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add. To undo everything, run `npx @shainsethi/my-team undo` or `node setup.mjs undo`.
+It never replaces a file of yours. If you already have a `~/.claude/CLAUDE.md`, it prints one line for you to add. If another file is in the way, it tells you which one to move. After either one, run the command again.
 
-The first time, it asks four short questions about how you like things explained, such as a plan or a new screen. Press Enter to skip any of them. Your answers are saved in `other-skills/about-me.md` on your computer, and git leaves that folder out. To change them later, run `node ~/.my-team/setup.mjs ask`.
+The rules are my own, so read [`AGENTS.md`](AGENTS.md) and change what doesn't suit you.
 
-I have only tried it on Linux. The headless phone browser ([`tools/uitest/`](tools/uitest)) used by some agents also runs only on Linux.
+To undo it, run `npx @shainsethi/my-team undo`, then delete `~/my-team` and the line you added, and put back any file you moved. [Install and undo](https://shainsethi.github.io/my-team/install.html) shows each step.
 
-## Use it
+## What to say
 
-Open a new chat in your project and say what you want. You don't have to name a file or a skill:
+Open a new chat in your project and ask in your own words:
 
-| Say something like | The AI follows |
-|---|---|
-| I want to build an app that does X | [`steps/new-app.md`](steps/new-app.md) |
-| can we also add the LinkedIn links to the posts | [`steps/feature.md`](steps/feature.md) |
-| this is broken | [`steps/fix-bug.md`](steps/fix-bug.md) |
-| this code is a mess, clean it up | [`steps/change-code.md`](steps/change-code.md) |
-| put it live | [`steps/release.md`](steps/release.md) |
-| explain how the login works | the skill [`how`](skills/how/SKILL.md) |
-| my limit is nearly full, continue this in Codex | the skill [`handoff`](skills/handoff/SKILL.md) |
+- "I want to build an app that does X." It cuts the idea down to a small first version, and builds it after your OK.
+- "The save button does nothing on my phone." It makes the bug happen, finds the cause, fixes it, and shows you the same check passing. If it can't make it happen, it tells you what to record and stops.
+- "How does the login work?" It explains the code and changes nothing.
+- "My limit is nearly full, continue this in Codex." It writes a note for Codex and gives you the command to carry on.
 
-It first says the job back in a few lines, so you can stop it if it misunderstood. Each step in those files has its own check, and before the AI may say "done" it has to show the result: the output of the test, or the changed screen.
+Before a job it says back what you asked for, so you can correct it. Then it picks a checklist for the job, and a skill when one fits. A skill is a how-to file for one kind of task. See [more examples](https://shainsethi.github.io/my-team/skills.html), or [the full list of steps, skills and rules](map.md).
+
+## What happens on a big feature
+
+1. It lists the pieces, and builds nothing before your yes.
+2. It builds one piece and stops, so you can try it and answer one question. Then comes the next piece.
+3. At the end, separate agents test the app and read the code.
+
+[How a job runs](https://shainsethi.github.io/my-team/job.html) has an example.
 
 ## The 11 agents
 
-A small job stays in the chat. On a bigger feature, [`other-work.md`](other-work.md) tells the chat when to bring in specialists from [`agents/`](agents). `tech-lead` plans, `code-reviewer` checks the plan, you approve it, `developer` builds, and `qa-tester`, `code-reviewer` and `ux-reviewer` check the result. Nobody posts, sends or publishes anything without your OK.
+Small jobs stay in your chat, and bigger ones can bring in agents. Only `ui-designer` and `developer` edit code. `content-creator` writes drafts, and the rest only report back. They are told never to publish anything without your OK. Setup adds them to Claude and Gemini, while Codex and Kiro read them from this folder.
 
-| Group | Agents | What they do | Can edit files? |
-|---|---|---|---|
-| Decide | [`product-manager`](agents/product-manager.md), [`tech-lead`](agents/tech-lead.md), [`market-researcher`](agents/market-researcher.md) | Scope, architecture, market checks | No |
-| Design | [`ui-designer`](agents/ui-designer.md), [`ux-reviewer`](agents/ux-reviewer.md), [`beginner-tester`](agents/beginner-tester.md) | Screen design, UX review, first-time user tests | `ui-designer` only |
-| Build and check | [`developer`](agents/developer.md), [`qa-tester`](agents/qa-tester.md), [`code-reviewer`](agents/code-reviewer.md) | Write code, try to break it, review diffs | `developer` only |
-| Launch and posts | [`aso-seo-specialist`](agents/aso-seo-specialist.md), [`content-creator`](agents/content-creator.md) | App Store and Google search text, posts, scripts | Drafts only (`content-creator`) |
+| Agent | What it does | Main skills |
+|---|---|---|
+| [`product-manager`](agents/product-manager.md) | Decides what to build first and what can wait | [`writing-plans`](borrowed/writing-plans) |
+| [`tech-lead`](agents/tech-lead.md) | Compares ways to build it and picks one | [`api-and-interface-design`](borrowed/api-and-interface-design), [`documentation-and-adrs`](borrowed/documentation-and-adrs) |
+| [`market-researcher`](agents/market-researcher.md) | Finds facts about rivals, prices and demand | None here. It uses your own research skills, if you have any |
+| [`ui-designer`](agents/ui-designer.md) | Designs and builds how a screen looks | [`impeccable`](borrowed/impeccable), [`frontend-design`](borrowed/frontend-design) |
+| [`ux-reviewer`](agents/ux-reviewer.md) | Checks that a finished screen is clear | [`web-design-guidelines`](borrowed/web-design-guidelines), [`accessibility-engineering`](borrowed/accessibility-engineering) |
+| [`beginner-tester`](agents/beginner-tester.md) | Tries it like someone who has never seen it | None, on purpose |
+| [`developer`](agents/developer.md) | Writes the code for something already decided | [`test-driven-development`](borrowed/test-driven-development), [`systematic-debugging`](borrowed/systematic-debugging) |
+| [`qa-tester`](agents/qa-tester.md) | Uses the running app and tries to break it | [`bug-hunt`](skills/bug-hunt), [`app-check`](skills/app-check), [`playwright-best-practices`](borrowed/playwright-best-practices) |
+| [`code-reviewer`](agents/code-reviewer.md) | Reads the code for bugs, security holes and lost data | [`security-and-hardening`](borrowed/security-and-hardening), [`performance-optimization`](borrowed/performance-optimization) |
+| [`aso-seo-specialist`](agents/aso-seo-specialist.md) | Drafts text that helps people find you in app stores and on Google | [`eas-app-stores`](stack/eas-app-stores), [`taste-copywriting`](borrowed/taste-copywriting) |
+| [`content-creator`](agents/content-creator.md) | Drafts posts, video scripts and launch text | [`taste-copywriting`](borrowed/taste-copywriting), for page text |
 
-## How it learns
+See [what to say to each one](https://shainsethi.github.io/my-team/agents.html).
 
-When I correct a mistake the first time, it becomes one line in [`lessons/`](lessons). If the same mistake happens a second time, the [`correct`](skills/correct/SKILL.md) skill turns it into an automatic check in [`kit/`](kit/README.md), and the line is deleted.
+## When you correct it
 
-The top of every file in [`lessons/`](lessons) says when to read it, so the AI opens only the one or two that fit. A file holds 20 lessons at most. Ten of the agents also keep their own mistake list in [`lessons/agents/`](lessons/agents), ten lines at most, and read it before they start (`beginner-tester` stays clean on purpose so it acts like a first-time user).
-
-## What's inside
-
-| Place | What it holds |
-|---|---|
-| [`AGENTS.md`](AGENTS.md) | The rules every chat starts with, under 1,000 words |
-| [`steps/`](steps) | What to do for each coding job |
-| [`lessons/`](lessons) | Mistakes I corrected, one file per topic and one per agent |
-| [`skills/`](skills) | My own coding skills |
-| [`borrowed/`](borrowed) | Skills from other people |
-| [`stack/`](stack/README.md) | Skills for one tool, like Expo (React Native) or Supabase. Off until a project uses it |
-| [`agents/`](agents) | Helpers for big jobs |
-| [`kit/`](kit/README.md) | Checks you can add to a project, plus a script that asks Gemini for a second review |
-| [`other-work.md`](other-work.md) | Big decisions, reviews, and when to start an agent |
-
-<details>
-<summary>How the main steps, skills and rules fit by stage</summary>
-
-| Stage | Name | What it does | Kind |
-|---|---|---|---|
-| Plan | [in-your-own-words](skills/in-your-own-words) | say the goal back first | skill |
-|  | [reframe](skills/reframe) | find the exact technical words | skill |
-|  | [brainstorming](borrowed/brainstorming) | shape an unclear idea | borrowed |
-|  | [to-tickets](borrowed/to-tickets) | manual /to-tickets: split a big plan | borrowed |
-|  | [grill-me](borrowed/grill-me) | manual /grill-me: question the plan | borrowed |
-|  | [how](skills/how) | explain how existing code works | skill |
-|  | [teach](borrowed/teach) | manual /teach: learn a topic over weeks | borrowed |
-| Design | [new-app](steps/new-app.md) | pick tools and first version | step |
-|  | two shapes | sketch two layouts, pick one | rule |
-|  | [frontend-design](borrowed/frontend-design) | make a quick, simple page | borrowed |
-|  | [impeccable](borrowed/impeccable) | design or improve a screen or website | borrowed |
-| Build | [feature](steps/feature.md) | add or change behavior, test first | step |
-|  | [fix-bug](steps/fix-bug.md) | find and fix the real cause | step |
-|  | [change-code](steps/change-code.md) | clean up without changing behavior | step |
-|  | [follow-along](skills/follow-along) | show each piece and avoid bloat | skill |
-| Test | [prove-it](steps/prove-it.md) | use the app like a real user | step |
-|  | [bug-hunt](skills/bug-hunt) | find bugs before release | skill |
-|  | [app-check](skills/app-check) | check whether users can see others’ data | skill |
-|  | code-review | built into Claude Code | borrowed |
-|  | gemini | ask Gemini for a second code review | rule |
-| Release | [release](steps/release.md) | follow the launch checklist | step |
-|  | the way back | write how to undo the release | rule |
-|  | human-only steps | sign in, pay, forms and final OK | rule |
-|  | look again | check live app now and 10 min later | rule |
-| Maintain | lessons/ | first mistake: add one line | rule |
-|  | [correct](skills/correct) | second mistake: turn it into a check | skill |
-|  | kit/ | automated project checks | rule |
-|  | [ponytail-audit](borrowed/ponytail-audit) | find bloat across a whole repo | borrowed |
-|  | [ponytail-review](borrowed/ponytail-review) | find bloat in one change | borrowed |
-| Any time | AGENTS.md | picks the right step file | rule |
-|  | one job per chat | write a handover note, start fresh | rule |
-|  | [handoff](skills/handoff) | continue the job in another AI | skill |
-|  | Read when | open only 1 or 2 fitting lessons | rule |
-|  | smallest change | nothing outside the request | rule |
-|  | no comments | only comment traps code cannot show | rule |
-|  | [humanizer](borrowed/humanizer) | clean up prose people will read | borrowed |
-
-The 11 agents are listed under [The 11 agents](#the-11-agents). All bundled borrowed skills, `stack/` skills and extra `impeccable` agents are listed under [Thanks](#thanks).
-
-</details>
-
-## Make it yours
-
-Make a folder called `other-skills` in here, with an `about-me.md` that says who you are, how you like your answers and where your notes are. Your own skills can go in there too. Git ignores this folder, while your AI reads it. Keep passwords out of it.
-
-Run `node setup.mjs` again after you add or change a skill or agent, then start a new chat. Run `node --test setup.test.mjs` after editing this folder. [`CONTRIBUTING.md`](CONTRIBUTING.md) says where each thing goes.
-
-You can also run the checks in `kit/` directly from the cloned folder, without running `node setup.mjs` first:
-
-```bash
-# add the safety checks to an Expo (React Native) app
-node ./kit/add.mjs ~/path/to/app
-
-# check a Python folder for mistakes, failing tests and leaked keys
-python3 ./kit/python.py ~/path/to/folder
-```
+The first time, it writes the mistake down as one line in [`lessons/`](lessons) and reads it before the next job like that one. If it happens again, it makes an automatic check and deletes the line. Some [ready-made checks](kit/README.md) for Python folders and Expo apps are included. See [an example](https://shainsethi.github.io/my-team/learning.html), or [how to change this folder](CONTRIBUTING.md) yourself.
 
 ## Does it work?
 
-Partly. I don't know yet if my apps come out better than with plain Claude, because no real coding job had gone through the step files when I last counted, on 28 December 2026. After ten I'll count what I still had to correct, and take out what didn't help.
+Partly. I don't know yet if my apps come out better than with plain Claude. No real coding job had gone through the checklists when I last counted, on 28 December 2026. After ten, I'll count what I still had to correct and take out what didn't help.
 
-What I have measured:
+What I have [measured so far](https://shainsethi.github.io/my-team/proof.html):
 
-- **Finding the right skill:** from 26 to 28 December a skill was used 35 times, and I had to name it only once. Before that I had to name the skill 83 times out of 150.
-- **Opening the right file:** I replayed 12 real chat prompts. Two writing prompts missed the writing skill, so I added a rule; after that, all 12 opened the right file or skill.
-- **Agents:** on 30 December five of them did small practice jobs. All five picked fitting skills, and a mistake I had planted was found.
-- **A strict reader:** Codex reviewed the agents and skills that day and gave them 68 out of 100. I fixed the points that were true, and haven't asked for a new score.
+- From 26 to 28 December a skill was used 35 times, and I had to ask for it by name once. Before that, I had to ask by name 83 times out of 150.
+- I replayed 12 real prompts. Two missed the right skill, so I added a rule, and then all 12 were right.
+- On 30 December five agents did small practice jobs. All five picked fitting skills, and a mistake I had hidden on purpose was found.
+- Codex gave the agents and skills 68 out of 100 that day. I fixed the points that were true, and haven't asked for a new score.
 
 ## Thanks
 
-My rules use skills from the people below, so this repo includes them, each with its licence. If you already have one, the setup leaves yours in place. Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence.
+My rules use skills from the people below, so this repo includes them, each with its licence. If you already have one of these skills, the setup leaves yours in place. `stack/` holds the skills for one tool, like Expo. Four of my own (`correct`, `how`, `reframe`, `in-your-own-words`) started in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT licence. `in-your-own-words` came through [Michael Denyer's version](https://github.com/michael-denyer/pstack-claude) of it.
 
 <details>
 <summary>Who made what, and the licences</summary>
@@ -171,11 +99,11 @@ My rules use skills from the people below, so this repo includes them, each with
 | [Vercel](https://github.com/vercel-labs/agent-skills) | `web-design-guidelines`, and two for React in `stack/` | MIT |
 | [Expo](https://github.com/expo/skills) | Seven for phone apps, in `stack/` | MIT |
 | [Supabase](https://github.com/supabase/agent-skills) | Two for Supabase and Postgres, in `stack/` | MIT |
-| [bulletproof-react](https://github.com/alan2207/bulletproof-react) by Alan Alickovic | `react-project-structure` in `stack/`, written by us from its project structure guide | MIT |
+| [bulletproof-react](https://github.com/alan2207/bulletproof-react) by Alan Alickovic | `react-project-structure` in `stack/`, written by me from its project structure guide | MIT |
 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp) | `memory-leak-debugging` | BSD-3-Clause |
 | [Currents](https://github.com/currents-dev/playwright-best-practices-skill) | `playwright-best-practices` | MIT |
 | [Trail of Bits](https://github.com/trailofbits/skills) | `supply-chain-risk-auditor`, `differential-review` | CC BY-SA 4.0 |
 
 </details>
 
-To look around before wiring up your chats, start with [`AGENTS.md`](AGENTS.md) or try one check in [`kit/`](kit/README.md); run `node setup.mjs` when you are ready. Everything I wrote here is under the [MIT licence](LICENSE).
+Everything I wrote here is under the [MIT licence](LICENSE).

@@ -8,7 +8,7 @@ description: "Use while building or changing an app, for anything bigger than a 
 The user should be able to say what every new part of their app is for. A part nobody can explain in one plain sentence is probably slop.
 
 ## Before the code: show the plan
-Under 12 lines:
+Under 20 lines:
 1. **The story,** with a real example: "Maria taps Copy, the project is saved again with a new name, and the copy opens."
 2. **The parts,** as a small drawing made of text and arrows, because a chat can't show other kinds. Each part gets its job in a few plain words, and new ones say NEW:
    ```
@@ -16,17 +16,25 @@ Under 12 lines:
    you tap it       makes the copy         keeps it on the phone
    ```
 3. **What I left out,** in one line.
+4. **The pieces,** as short numbered steps. Each one goes all the way from something they tap to the saved data, so they can try it on the screen. Never the whole server first and the page last. They can change the list, and nothing is built before their yes.
 
 A new package, or more than three new files: say what each one is for, or do without it.
 
-## After each piece: let the user try it
-A piece is something they can see or tap, not "the types are done". Then, in under 8 lines:
-- **Try it:** where to go, what to tap, what they should see.
-- **What happens inside:** two or three sentences, following the tap, with the file and line.
-- **A new word,** at most one, explained with this example.
-- **Next:** the next piece in one line.
+## Before each piece: they decide
+- **What people see and do:** ask how they want it, then add what's missing.
+- **A technical choice:** your pick first, with the reason, then one other option.
 
-Go on without waiting, unless the next piece needs a choice only they can make.
+Nothing open: say so in one line and build.
+
+## After each piece: stop
+Build and test only that piece. Then, in under 15 lines:
+- **Try it:** where to go, what to tap, what they should see.
+- **What happens inside:** follow the tap to the saved data with a few real values, and give the file and line. Say what each new function does.
+- **One question** about something that can really happen with this piece: "Someone taps Sign in twice. What happens?" Give no answers to pick from.
+
+Then wait. They answer in their own words. Say what is right, correct the rest, and add what they missed. If they don't know, give the answer in two lines with a real example before anything else, also when they want to go on. A good idea of theirs goes into this piece, or into the list when it's big. A bad one: say why. After that, start the next piece.
+
+**They say "just build it":** skip the choices, but still stop and show it. Make the question easy, with two answers to pick from, 1 or 2. Say why theirs is right or wrong, and go on. With login, payments, deleting or private data, name the biggest risk in one line before you build.
 
 ## Before "done": what is left
 For each new file, function, option and package, ask: **what would a user lose without it?** Nothing: delete it and run the checks again. Then tell them what came out, and each part that stays with its one sentence. If one sentence isn't enough, that part does two jobs: split it.

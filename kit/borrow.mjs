@@ -10,13 +10,15 @@ const list = join(borrowed, 'sources.json');
 const sources = JSON.parse(readFileSync(list, 'utf8'));
 const newest = process.argv[2] === 'newest';
 const legal = (folder) => readdirSync(folder).filter((file) => /^(licen[cs]e|notice)/i.test(file));
+const copies = mkdtempSync(join(tmpdir(), 'borrow-'));
+process.on('exit', () => rmSync(copies, { recursive: true, force: true }));
 
 for (const source of sources) {
   if (source.changed) {
     console.log(`${source.repo}: left alone, because ours is changed. ${source.changed}`);
     continue;
   }
-  const copy = mkdtempSync(join(tmpdir(), 'borrow-'));
+  const copy = mkdtempSync(join(copies, 'repo-'));
   const git = (...args) => {
     const done = spawnSync('git', ['-C', copy, ...args], { encoding: 'utf8' });
     if (done.status !== 0) throw new Error(`${source.repo}: ${done.stderr}`);
@@ -44,7 +46,6 @@ for (const source of sources) {
       writeFileSync(join(place, 'LICENSE-NOTE.md'), `The author gives this out under ${source.licence}. That is written in the skill's header or in the README of https://github.com/${source.repo}, which had no licence file at commit ${source.commit}.\n`);
   }
   if (source.agents) cpSync(join(copy, source.agents), join(borrowed, source.skills[0].name, 'agents'), { recursive: true });
-  rmSync(copy, { recursive: true });
   writeFileSync(list, `${JSON.stringify(sources, null, 2)}\n`);
   console.log(`${source.repo}: ${source.skills.map((skill) => skill.name).join(', ')}`);
 }

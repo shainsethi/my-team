@@ -93,7 +93,7 @@ The agents are in the [README](README.md), and everything made by other people i
 
 const tools = ['Claude', 'Codex', 'Gemini', 'Kiro'];
 const W = 680;
-const edge = 28;
+const edge = 36;
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const widthOf = (text, size) => [...text].reduce((sum, c) => sum + (/[ijlI.,' ]/.test(c) ? 0.3 : /[rtf]/.test(c) ? 0.44 : /[mwMW]/.test(c) ? 0.9 : /[A-Z]/.test(c) ? 0.68 : 0.6), 0) * size;
 const words = (x, y, text, size, color, weight = 400, anchor = 'start') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${escape(text)}</text>`;
@@ -105,22 +105,22 @@ const icons = [
   '<rect x="8" y="8" width="8" height="12" rx="4"/><path d="M9 8a3 3 0 0 1 6 0M8 13H4M16 13h4M8 17l-3 2M16 17l3 2M8.5 10L5 7.5M15.5 10L19 7.5"/>',
   '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4"/>',
 ];
-const agentIcon = (c, icon, cx, cy) => `<circle cx="${cx}" cy="${cy}" r="24" fill="${c.ink}" stroke="${c.ground}" stroke-width="3"/><g transform="translate(${cx - 14.4} ${cy - 14.4}) scale(1.2)" fill="none" stroke="${c.ground}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
+const agentIcon = (c, icon, cx, cy) => `<circle cx="${cx}" cy="${cy}" r="24" fill="${c.ink}" stroke="${c.sheet}" stroke-width="3"/><g transform="translate(${cx - 14.4} ${cy - 14.4}) scale(1.2)" fill="none" stroke="${c.sheet}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
 
 function draw(c) {
-  const art = [`<rect width="${W}" height="64" fill="${c.mark}"/>`, path(`M0 64H${W}`, c.rule, 2)];
+  const art = [];
   const size = 25;
   const gap = 18;
   const pad = Math.min(24, (W - 2 * edge - tools.reduce((sum, name) => sum + widthOf(name, size), 0)) / tools.length / 2);
-  let x = edge;
+  let x = 16;
   tools.forEach((name, i) => {
     const w = widthOf(name, size) + 2 * pad;
-    if (!i) art.push(`<path d="M${x} 66V22q0 -8 8 -8h${w - 16}q8 0 8 8V66" fill="${c.ground}" stroke="${c.rule}" stroke-width="2"/>`, `<rect x="${x + 1}" y="62" width="${w - 2}" height="6" fill="${c.ground}"/>`);
-    art.push(words(x + w / 2, 48, name, size, i ? c.soft : c.ink, i ? 400 : 700, 'middle'));
+    if (!i) art.push(`<path d="M${x - 8} 66L${x} 20q1 -8 9 -8h${w - 18}q8 0 9 8L${x + w + 8} 66z" fill="${c.folder}"/>`);
+    art.push(words(x + w / 2, 48, name, size, i ? c.soft : c.onFolder, i ? 400 : 700, 'middle'));
     x += w;
   });
 
-  let y = 86;
+  let y = 98;
   const you = (text) => {
     const w = widthOf(text, 26) + 44;
     art.push(box(W - edge - w, y, w, 58, c.slip, 'none', 14), words(W - edge - w / 2, y + 38, text, 26, c.slipInk, 600, 'middle'));
@@ -155,15 +155,30 @@ function draw(c) {
   you('You forgot dark mode');
   art.push(box(edge, y, 438, 58, c.page, c.rule, 14), words(edge + 22, y + 38, 'Fixed, and noted for next time', 26, c.ink, 600));
 
-  const h = y + 84;
+  const foot = y + 84;
+  const h = foot + 46;
+  const right = W - 16;
+  const fold = 54;
+  const folder = [
+    `<rect y="64" width="${W}" height="${h - 64}" fill="${c.folder}"/>`,
+    `<path d="M16 78H${right + 4}V${foot}H16z" fill="${c.under}" stroke="${c.folderEdge}" stroke-width="1.5"/>`,
+    `<path d="M16 76H${right}V${foot}H16z" fill="${c.sheet}"/>`,
+  ];
+  const front = [
+    `<path d="M${right - fold} ${foot}L${right} ${foot - fold}V${foot}z" fill="${c.under}"/>`,
+    `<path d="M${right - fold} ${foot}V${foot - fold + 12}q0 -12 12 -12H${right}z" fill="url(#curl)" stroke="${c.folderEdge}" stroke-opacity=".5"/>`,
+    `<rect y="${foot}" width="${W}" height="${h - foot}" fill="${c.pocket}"/>`,
+    path(`M0 ${foot}H${W}`, c.folderEdge, 2),
+  ];
+  const curl = `<linearGradient id="curl" x1="0" y1="0" x2=".5" y2=".5"><stop stop-color="${c.sheet}"/><stop offset=".6" stop-color="${c.sheet}"/><stop offset="1" stop-color="${c.curl}"/></linearGradient>`;
   const label = `A chat. You: I want people to sign in. AI: Here is the plan, in three pieces. Is it OK? You: Yes. AI: First piece is ready. Try it. At the end, separate agents check it. You: You forgot dark mode. AI: Fixed, and noted for next time. It works in ${tools.join(', ')}.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="${escape(label)}"><clipPath id="edge"><rect width="${W}" height="${h}" rx="10"/></clipPath><g clip-path="url(#edge)"><rect width="${W}" height="${h}" fill="${c.ground}"/>${art.join('')}</g><rect x="1" y="1" width="${W - 2}" height="${h - 2}" rx="9" fill="none" stroke="${c.rule}" stroke-width="2"/></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="${escape(label)}"><clipPath id="edge"><rect width="${W}" height="${h}" rx="10"/></clipPath>${curl}<g clip-path="url(#edge)"><rect width="${W}" height="${h}" fill="${c.ground}"/>${[...folder, ...art, ...front].join('')}</g><rect x="1" y="1" width="${W - 2}" height="${h - 2}" rx="9" fill="none" stroke="${c.rule}" stroke-width="2"/></svg>\n`;
 }
 
 export const generated = {
   'map.md': list,
-  'map.svg': draw({ page: '#ffffff', ground: '#f1f9f4', mark: '#e1f3e8', ink: '#17171c', soft: '#45454f', rule: '#d3ddd7', slip: '#bfe9cd', slipInk: '#17171c', depth: '#17171c' }),
-  'map-dark.svg': draw({ page: '#1b1c20', ground: '#141618', mark: '#1b211e', ink: '#f4f3ee', soft: '#c3c2bd', rule: '#37373d', slip: '#a5d9b7', slipInk: '#17171c', depth: '#6ea488' }),
+  'map.svg': draw({ page: '#ffffff', ground: '#f5f3ee', ink: '#1a2b20', soft: '#45544a', rule: '#d1dad3', slip: '#f0e7d2', slipInk: '#1b281e', folder: '#b8cebe', folderEdge: '#7c9785', pocket: '#c1d5c7', onFolder: '#1a2b20', sheet: '#fdfcf9', under: '#f2f0e9', curl: '#c5d1c9', depth: '#1a2b20' }),
+  'map-dark.svg': draw({ page: '#1a201c', ground: '#0c120e', ink: '#edebe5', soft: '#b8c0ba', rule: '#323b34', slip: '#cfc7b0', slipInk: '#141d16', folder: '#293c2f', folderEdge: '#465f4e', pocket: '#2f4236', onFolder: '#f0eee9', sheet: '#151b17', under: '#262d28', curl: '#3f4b43', depth: '#968c71' }),
 };
 
 if (realpathSync(process.argv[1]) === import.meta.filename) {

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklists and skills in my-team</title>
+<meta name="description" content="Say what you want in plain words, and the right checklist or skill opens by itself.">
+<meta name="theme-color" content="#f1f9f4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23bfe9cd'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%2317171c'/%3E%3Cpath d='M11 16.300l3.600 3.600 6.600-7.200' fill='none' stroke='white' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg width="38" height="26" viewBox="0 0 38 26" fill="none" aria-hidden="true"><circle class="brand__back" cx="12" cy="13" r="10"/><circle class="brand__front" cx="25" cy="13" r="12"/><path class="brand__tick" d="M19.800 13.300l3.700 3.700 6.800-7.400"/></svg>my-team</a>
+  <a class="bar__link" href="https://github.com/shainsethi/my-team">GitHub</a>
+  <button class="theme" type="button" aria-label="Switch to dark mode"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="theme__moon" d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/><g class="theme__sun"><circle cx="10" cy="10" r="3.400"/><path d="M10 1.800v1.600M10 16.600v1.600M1.800 10h1.600M16.600 10h1.600M4.200 4.200l1.100 1.100M14.700 14.700l1.100 1.100M4.200 15.800l1.100-1.100M14.700 5.300l1.100-1.100"/></g></svg></button>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="docs-menu">Menu</button>
+</header>
+<div class="page">
+  <nav class="side" id="docs-menu" aria-label="Docs">
+    <a href="./">Quick start</a>
+    <a href="install.html">Install and undo</a>
+    <a href="job.html">How a job runs</a>
+    <a href="agents.html">The 11 agents</a>
+    <a aria-current="page" href="skills.html">Checklists and skills</a>
+    <a href="learning.html">Learning from mistakes</a>
+    <a href="proof.html">Does it work?</a>
+    <a class="side__github" href="https://github.com/shainsethi/my-team">GitHub</a>
+  </nav>
+  <main class="doc" id="main" tabindex="-1">
+    <div class="head">
+      <h1>Checklists and skills</h1>
+      <p class="lead">Say what you want in plain words, and the right one opens.</p>
+    </div>
+
+    <div class="start">
+      <h2 class="label">Five checklists, one for each kind of job</h2>
+      <ul class="lists">
+        <li><p>“I want to build an app”</p><h3><a href="https://github.com/shainsethi/my-team/blob/main/steps/new-app.md">New app</a></h3><p>Cuts it down to one path, then builds that to the end</p></li>
+        <li><p>“Can we also add this?”</p><h3><a href="https://github.com/shainsethi/my-team/blob/main/steps/feature.md">Feature</a></h3><p>Lists what done means, then builds it piece by piece</p></li>
+        <li><p>“This is broken”</p><h3><a href="https://github.com/shainsethi/my-team/blob/main/steps/fix-bug.md">Bug</a></h3><p>Finds the cause before it changes anything</p></li>
+        <li><p>“Clean this code up”</p><h3><a href="https://github.com/shainsethi/my-team/blob/main/steps/change-code.md">Clean-up</a></h3><p>Makes the code simpler, and the app does the same</p></li>
+        <li><p>“Put it live”</p><h3><a href="https://github.com/shainsethi/my-team/blob/main/steps/release.md">Release</a></h3><p>Writes down the way back, and waits for your yes</p></li>
+      </ul>
+      <p class="needs">Three skills open only when you type them: <span class="whole">/to-tickets</span>, <span class="whole">/grill-me</span> and /teach.</p>
+      <p class="needs">There are 49 in all: 41 by <a href="https://github.com/shainsethi/my-team#thanks">other people</a> and 8 of mine. Four of mine started in Lauren Tan’s pstack. 13 more, for tools like Expo and Supabase, stay off until a project uses them.</p>
+    </div>
+
+    <section class="slip" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills you can try today</h2>
+      <ul class="rows">
+        <li><span>“What did you build? I’m lost”</span><strong>follow-along</strong></li>
+        <li><span>“How does the login work?”</span><strong>how</strong></li>
+        <li><span>“Find all the bugs”</span><strong>bug-hunt</strong></li>
+        <li><span>“Is my Supabase app safe?”</span><strong>app-check</strong></li>
+        <li><span>“You did this again”</span><strong>correct</strong></li>
+        <li><span>“Make my prompt better”</span><strong>reframe</strong></li>
+        <li><span>“Only say back what I want”</span><strong>in-your-own-words</strong></li>
+        <li><span>“My limit is nearly full”</span><strong>handoff</strong></li>
+      </ul>
+    </section>
+    <p class="onward"><a href="learning.html">Next: Learning from mistakes</a></p>
+    <p class="sr" role="status" id="copy-status"></p>
+  </main>
+</div>
+<script src="site.js" defer></script>
+</body>
+</html>

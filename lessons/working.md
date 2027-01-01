@@ -7,3 +7,4 @@ Read when: you delete things, write scripts, rules or skills, measure speed, or 
 - **"Every 2 weeks, report the reply rate" never happened.** What went out was written down and the answers never were, for a month. A rule with a date and nobody to start it doesn't run. Put it as the first step of the work, with a script that prints the number.
 - **The same edit in 10 or more places:** write a small script that does it and counts them.
 - **Speed is measured on a release build,** with both sides set up the way users get them.
+- **Reported a raw metric that double-counted shared resources and skipped idle state.** Before claiming a number (RAM, speed, cost), check what the metric actually counts so shared work is not counted twice, and measure both active and idle states on a release build.

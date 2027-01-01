@@ -18,7 +18,7 @@ Who I am, how I talk and where my notes are (open it if you only see the path): 
 - **Text people will read** (README, PR, review comment, post, message, email, caption, page or store text): first load the skill `humanizer` and read `lessons/writing.md`. No em dashes.
 - **Notes and plans** go where `about-me.md` says, or else in the project's `NOTES.md`. Read a note again before changing it.
 - **When I correct something, learn in the same turn:** fix it, say why our check or rule let it through, then keep it once:
-  - First time: one line in the `lessons/` file that fits. None fits: start a new file.
+  - First time: one line about the habit, not the bug, in a fitting `lessons/` file.
   - Second time: a check that makes it impossible (skill `correct`), and the lesson goes.
 - **Lessons:** run `grep "^Read when" ~/.my-team/lessons/*.md` and open the one or two that fit, never all.
 - **One job per chat.** When I start a different job in a long chat, write a handover in the project's note (done, decided, left to do, files) and suggest a new chat.

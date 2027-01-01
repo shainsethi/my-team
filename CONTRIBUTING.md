@@ -35,7 +35,7 @@ Small job: do it without one. A big job, or one that keeps coming back: search o
 
 The same mistake a second time: load the skill `correct` and make it a check. Then its lesson goes.
 
-**Keep the learning files small:** 10 lines for an agent's mistakes, 20 lessons in a file, 30 saved messages. Over that, join two that say the same, or take out one that a check now covers. Show the user which line goes before you delete it.
+**Keep the learning files small:** 10 lines for an agent's mistakes, 20 lessons in a file, 30 saved messages. Over that, join two that say the same, or take out one that a check now covers. Show the user which line goes before you delete it. A lesson must fix a repeatable thinking habit across future projects, never a one-off framework flag or bug.
 
 ## Another AI
 

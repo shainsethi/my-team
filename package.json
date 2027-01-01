@@ -1,7 +1,15 @@
 {
   "name": "@shainsethi/my-team",
-  "version": "1.0.0",
-  "description": "One local folder that gives Claude, Codex, Gemini and Kiro the same coding rules, steps, 11 agents and checks",
+  "version": "1.0.1",
+  "description": "One set of rules for Claude Code, Codex, Gemini and Kiro. Big jobs wait for your yes.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini",
+    "kiro",
+    "ai-agents",
+    "agents-md"
+  ],
   "type": "module",
   "license": "MIT",
   "bin": {

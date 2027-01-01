@@ -11,3 +11,4 @@ Read when: you add or change anything a person sees or taps.
 - **A number appearing in a button pushed its neighbour.** Keep room for what can appear later.
 - **Pretty colors were too pale for words.** Measure the contrast (4.5 or more) in light and dark. A test does it.
 - **Four tool names filled the headline, and two more were coming.** Names that can grow go in their own row that wraps. Test it with two and four extra.
+- **"You just added a background image for the sake of it?"** A huge faded logo filled the empty space on the website. Empty space is fine. Each picture must tell the visitor something, or it goes.

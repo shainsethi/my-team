@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --page: light-dark(#fff, #1b1c20); --ground: light-dark(#f1f9f4, #141618); --mark: light-dark(#e1f3e8, #1b211e); --ink: light-dark(#17171c, #f4f3ee); --soft: light-dark(#45454f, #c3c2bd); --rule: light-dark(#d3ddd7, #37373d); --hover: light-dark(#e6f2ea, #25252b);
+  --page: light-dark(#fff, #1b1c20); --ground: light-dark(#f1f9f4, #141618); --ink: light-dark(#17171c, #f4f3ee); --soft: light-dark(#45454f, #c3c2bd); --rule: light-dark(#d3ddd7, #37373d); --hover: light-dark(#e6f2ea, #25252b);
   --slip: light-dark(#bfe9cd, #a5d9b7); --slip-ink: #17171c; --slip-soft: #274a38; --slip-rule: #6ea488; --focus: light-dark(#1638b8, #a5d9b7); --bad: light-dark(#b3261e, #ff9a90);
   --bar: 60px; --edge: 48px; --card: 500px; --text: 16px; --small: 15px;
 }
@@ -181,10 +181,6 @@ h1 { font-size: 38px; line-height: 1.14; font-weight: 500; letter-spacing: -.035
 .ticks i { width: 19px; height: 19px; border: 2px solid; border-radius: 50%; }
 .ticks .is-full { border-color: light-dark(#17171c, var(--slip)); background: var(--slip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.500 8.300l3 3 6-6.500' fill='none' stroke='%2317171c' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px; }
 
-@media (min-width: 1341px) and (min-height: 800px) {
-  .doc::before { content: ''; position: fixed; z-index: -1; right: var(--edge); bottom: -110px; width: min(620px, 30vw); aspect-ratio: 38 / 26; background: var(--mark); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 26'%3E%3Cmask id='a'%3E%3Cpath fill='white' d='M0 0h38v26H0z'/%3E%3Ccircle cx='25' cy='13' r='12.800'/%3E%3C/mask%3E%3Cmask id='b'%3E%3Cpath fill='white' d='M0 0h38v26H0z'/%3E%3Cpath d='M19.800 13.300l3.700 3.700 6.800-7.400' fill='none' stroke='black' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='13' r='10' fill='none' stroke='black' stroke-width='1.400' mask='url(%23a)'/%3E%3Ccircle cx='25' cy='13' r='12' mask='url(%23b)'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .doc:has(.slip--job)::before { right: calc(var(--card) + var(--edge) + 56px); bottom: -90px; width: min(760px, 36vw); }
-}
 @media (min-width: 561px) {
   html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: light-dark(#b9b9bd, #55555d) transparent; }
 }

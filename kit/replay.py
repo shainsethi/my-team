@@ -1,4 +1,4 @@
-"""When I say something, does the right skill or file open? Sends real messages to Claude in their real folders, read-only.
+"""When I say something, does the right skill or file open, or the right agent start? Sends real messages to Claude in their real folders, read-only.
 
 python3 -I replay.py messages.md             every message once
 python3 -I replay.py messages.md readme 3    only messages with this word, three times
@@ -6,6 +6,7 @@ python3 -I replay.py test                    offline self-check
 
 messages.md has a table: | what I said | folder | what should open |
 The last cell is part of a name, like "humanizer" or "fix-bug", several with "or" between them, or "nothing".
+For an agent write "agent tech-lead": reading its file is not starting it.
 A run stops when the right thing opens. Use it for the message that opened the wrong thing, after you changed the rule for it.
 """
 import json
@@ -16,8 +17,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-LOOK = ["Skill", "Read", "Glob", "Grep", *(f"Bash({c} *)" for c in ("cat", "grep", "head", "ls", "git log", "git status"))]
+LOOK = ["Skill", "Read", "Glob", "Grep", "WebSearch", *(f"Bash({c} *)" for c in ("cat", "grep", "head", "ls", "git log", "git status"))]
 WRITE = ("Write", "Edit", "NotebookEdit")
+AGENTS = {file.stem for file in (Path(__file__).resolve().parent.parent / "agents").glob("*.md")}
 MOST_STEPS = 40
 STEPS_FOR_NOTHING = 6
 
@@ -37,9 +39,10 @@ def judge(events, want):
             steps += 1
             used = json.dumps(block["input"])
             reads = block["name"] == "Read" or re.search(r"\b(cat|head)\b", block["input"].get("command", ""))
-            if block["name"] == "Skill" or (reads and "my-team/" in used):
-                opened.append(block["input"].get("skill") or used)
-                if want == "nothing" and block["name"] == "Skill":
+            agent = block["input"].get("subagent_type") if block["name"] in ("Agent", "Task") else None
+            if block["name"] == "Skill" or agent in AGENTS or (reads and "my-team/" in used):
+                opened.append(f"agent {agent}" if agent else block["input"].get("skill") or used)
+                if want == "nothing" and (agent or block["name"] == "Skill"):
                     return False, opened
                 if any(name in opened[-1] for name in want.split(" or ")):
                     return True, opened
@@ -76,6 +79,11 @@ def test():
     assert judge([skill], "nothing")[0] is False
     assert judge([used("Bash", command="cat ~/.my-team/steps/fix-bug.md")], "fix-bug")[0]
     assert judge([used("Grep", path="~/.my-team/", pattern="how")], "how")[0] is False, "looking for a word is not opening a skill"
+    agent = used("Agent", subagent_type="tech-lead", prompt="x")
+    assert judge([agent], "agent tech-lead")[0]
+    assert judge([used("Read", file_path="/x/my-team/agents/tech-lead.md")], "agent tech-lead")[0] is False, "reading about an agent is not starting it"
+    assert judge([agent], "nothing")[0] is False
+    assert judge([used("Agent", subagent_type="web-fetch"), {"type": "result"}], "nothing")[0], "a helper that is not ours"
     assert judge([{"type": "result"}], "nothing")[0]
     assert judge([{"type": "result", "is_error": True}], "nothing")[0] is False, "Claude stopped with an error"
     assert judge([], "nothing")[0] is False, "Claude never started"

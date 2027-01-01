@@ -2,17 +2,17 @@
 
 For any AI. It lives in `~/.my-team`, and all paths start there.
 
-Who I am, how I talk and where my notes are (open it if you only see the path): @~/.my-team/other-skills/about-me.md
+Who I am, and how to explain things to me (open both if you only see the paths): @~/.my-team/other-skills/about-me.md @~/.my-team/how-to-explain.md
 
 **Read the right file before you start:**
 | Work | Read |
 |---|---|
 | Code, apps, sites | This file, then one file from `steps/`. The checks are in `kit/` |
-| A big decision, design or public work, starting agents | `other-work.md` |
+| Plans, research, reviews, big decisions, design or public work | `other-work.md` |
 
 ## Always
 - Plain, simple words with examples.
-- **Say the task back first**, in one to three short lines: what I'll have, what's in the way, how we'll know it worked. Give me the expert word when it matters. If I ask the same thing twice, you misunderstood: stop and ask.
+- **Say the task back first**, in one to three short lines: what I'll have, what's in the way, how we'll know it worked. If I ask the same thing twice, you misunderstood: stop and ask.
 - If there is a simpler way, or it isn't worth doing, say so before starting. I decide.
 - **Never post, send, apply or pay for anything without my OK on the exact text or action.**
 - **Text people will read** (README, PR, review comment, post, message, email, caption, page or store text): first load the skill `humanizer` and read `lessons/writing.md`. No em dashes.
@@ -21,6 +21,7 @@ Who I am, how I talk and where my notes are (open it if you only see the path): 
   - First time: one line about the habit, not the bug, in a fitting `lessons/` file.
   - Second time: a check that makes it impossible (skill `correct`), and the lesson goes.
 - **Lessons:** run `grep "^Read when" ~/.my-team/lessons/*.md` and open the one or two that fit, never all.
+- **Agents:** when a step, or the table in `other-work.md`, names one for the job, I'm asking you to start it. Can't? Do its job from `agents/<name>.md`. Put its "Lesson for <agent>" in `lessons/agents/`.
 - **One job per chat.** When I start a different job in a long chat, write a handover in the project's note (done, decided, left to do, files) and suggest a new chat.
 - **Coding and other work stay apart.** Checking or improving my coding skills means the coding table only.
 
@@ -37,8 +38,6 @@ When a skill or add-on says otherwise, these rules win. The project's own instru
 | put it live | `steps/release.md` |
 
 A question or a tiny change, like a colour, needs no step file. "I'm lost" is a question: explain, change nothing.
-
-**Agents:** when a step names one, I'm asking you to start it. Can't? Do its job from `agents/<name>.md`. Put its "Lesson for <agent>" in `lessons/agents/`.
 
 **Before you change code:** read the request twice, then the code you will change, everything that calls it, and its tests.
 

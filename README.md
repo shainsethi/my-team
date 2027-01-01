@@ -27,6 +27,8 @@ node setup.mjs
 
 `node setup.mjs` links this folder to `~/.my-team` and wires up every Claude, Codex, Gemini and Kiro chat on your computer. It prints what it connected and never replaces a file of yours. If you already have a `CLAUDE.md`, it gives you the one line to add. To undo everything, run `npx @shainsethi/my-team undo` or `node setup.mjs undo`.
 
+The first time, it asks four short questions about how you like things explained, such as a plan or a new screen. Press Enter to skip any of them. Your answers are saved in `other-skills/about-me.md` on your computer, and git leaves that folder out. To change them later, run `node ~/.my-team/setup.mjs ask`.
+
 I have only tried it on Linux. The headless phone browser ([`tools/uitest/`](tools/uitest)) used by some agents also runs only on Linux.
 
 ## Use it

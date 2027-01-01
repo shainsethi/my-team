@@ -4,8 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { list, onTheMap, pictures } from './map.mjs';
+import { askPreferences, hasPreferences } from './preferences.mjs';
 
 const team = import.meta.dirname;
 const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
@@ -544,4 +546,53 @@ test('cli clones the team, optional personal skills, re-runs safely, and undoes 
   assert.equal(cli('undo').status, 0);
   assert.ok(!existsSync(join(home, '.my-team')));
   assert.ok(!existsSync(join(home, '.claude/CLAUDE.md')));
+});
+
+async function answer(file, typed) {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  input.end(typed);
+  await askPreferences(file, input, output);
+  return output.read().toString();
+}
+
+test('a new person picks how things are explained, and the picks are saved once', async () => {
+  const file = join(newHome(), 'other-skills/about-me.md');
+  const shown = await answer(file, 'a\nx\n B \n\nb\n');
+  assert.match(shown, /Question 4 of 4/);
+  assert.match(shown, /Type A or B or C, or press Enter to skip\./);
+  const saved = readFileSync(file, 'utf8');
+  assert.match(saved, /^- \*\*A plan:\*\* short numbered steps of what we build\.$/m);
+  assert.match(saved, /^- \*\*How something works:\*\* in words first/m);
+  assert.doesNotMatch(saved, /A choice/);
+  assert.match(saved, /^- \*\*A new screen:\*\* a real picture/m);
+});
+
+test('skipping everything still counts as answered, and stopping halfway saves nothing', async () => {
+  const skipped = join(newHome(), 'about-me.md');
+  await answer(skipped, '\n\n\n\n');
+  assert.ok(hasPreferences(skipped));
+  const stopped = join(newHome(), 'about-me.md');
+  assert.match(await answer(stopped, 'a\nb\n'), /nothing was saved/);
+  assert.ok(!existsSync(stopped));
+});
+
+test('answering again changes only those lines, and keeps what they wrote themselves', async () => {
+  const file = join(newHome(), 'about-me.md');
+  writeFileSync(file, '# About me\n\n- I am Maria.\n\n## How to explain things to me\n\n- **A plan:** my own old line.\n- **Foggy for me:** databases.\n\n## Other\n\n- Stays.\n');
+  await answer(file, 'b\n\n\n\n');
+  assert.equal(readFileSync(file, 'utf8'), '# About me\n\n- I am Maria.\n\n## How to explain things to me\n\n- **A plan:** short numbered steps of what I can see after each one.\n- **Foggy for me:** databases.\n\n## Other\n\n- Stays.\n');
+});
+
+test('without a terminal nobody is asked, and a private repo never lands on top of saved preferences', () => {
+  const home = newHome();
+  const dir = download(home);
+  assert.equal(setup(home, dir).status, 0);
+  assert.ok(!existsSync(join(dir, 'other-skills')));
+  assert.equal(setup(home, dir, 'ask').status, 1);
+  writeIn(dir, { 'other-skills/about-me.md': 'mine' });
+  const again = run(home, 'node', join(team, 'cli.mjs'), '--dir', dir, '--personal', 'file:///nowhere');
+  assert.equal(again.status, 1);
+  assert.match(again.stderr, /already holds something else/);
+  assert.equal(readFileSync(join(dir, 'other-skills/about-me.md'), 'utf8'), 'mine');
 });

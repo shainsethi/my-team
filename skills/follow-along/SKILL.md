@@ -36,5 +36,6 @@ Don't say the same thing again with more words. Start smaller, with a new exampl
 1. One sentence: what this is for.
 2. Draw the first two parts. Then draw it again with one more part. Stop when they have what they asked about.
 3. Ask which part is still unclear.
+4. Still lost: show that one part in two other ways, like a small table and a few words, and let them pick. Save the pick in `~/.my-team/other-skills/about-me.md` under "How to explain things to me", and change the old line if there is one.
 
 The step-by-step drawing comes from `teach` in [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack).

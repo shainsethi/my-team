@@ -61,6 +61,10 @@ if (!existsSync(dir)) {
 if (personal) {
   const personalDir = join(dir, 'other-skills');
   if (!existsSync(personalDir)) run('git', ['clone', personal, personalDir]);
+  else if (!existsSync(join(personalDir, '.git'))) {
+    console.error(`${personalDir} already holds something else, like your saved preferences. Move it away, then run this again.`);
+    process.exit(1);
+  }
 }
 
 run(process.execPath, [join(dir, 'setup.mjs')]);

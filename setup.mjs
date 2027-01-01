@@ -5,10 +5,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
+import { askPreferences, hasPreferences } from './preferences.mjs';
 
 const team = import.meta.dirname;
 const home = homedir();
 const undo = process.argv[2] === 'undo';
+const preferences = join(team, 'other-skills/about-me.md');
+const canAsk = process.stdin.isTTY && process.stdout.isTTY;
+if (process.argv[2] === 'ask') {
+  if (canAsk) await askPreferences(preferences);
+  else console.error('Run this in a terminal, so you can answer.');
+  process.exit(canAsk ? 0 : 1);
+}
 const problems = [];
 const stopOnProblems = () => {
   if (!problems.length) return;
@@ -156,3 +164,4 @@ if (existsSync(join(team, '.git'))) {
 
 stopOnProblems();
 console.log(`${undo ? 'Taken out of' : 'These now read my-team'}: ${[...accounts.map((name) => `~/${name}`), 'Gemini', ...others.map(({ name }) => name)].join(', ')}.`);
+if (!undo && canAsk && !hasPreferences(preferences)) await askPreferences(preferences);

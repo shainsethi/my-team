@@ -5,12 +5,14 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, rea
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { PassThrough } from 'node:stream';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { generated, onTheMap } from './map.mjs';
 import { askPreferences, hasPreferences } from './preferences.mjs';
 
 const team = import.meta.dirname;
-const newHome = () => realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
+const homes = realpathSync(mkdtempSync(join(tmpdir(), 'my-team-')));
+after(() => rmSync(homes, { recursive: true, force: true }));
+const newHome = () => mkdtempSync(join(homes, 'home-'));
 // GIT_DIR (git sets it for its hooks) and CLAUDE_CONFIG_DIR would make a test change the real folder or the real account.
 const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GIT|CLAUDE)_/.test(name)));
 const run = (HOME, ...command) => spawnSync(command[0], command.slice(1), { env: { ...clean, HOME }, encoding: 'utf8' });

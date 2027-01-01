@@ -5,7 +5,7 @@ One folder of rules, checklists and 11 agents that Claude Code, Codex, Gemini an
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="map-dark.svg">
-    <img src="map.svg" width="460" alt="A chat. You: I want people to sign in. AI: Here is the plan, in three pieces. Is it OK? You: Yes. AI: First piece is ready. Try it. At the end, separate agents check it. You: You forgot dark mode. AI: Fixed, and noted for next time.">
+    <img src="map.svg" width="560" alt="Claude, Codex, Gemini and Kiro all read one folder on your computer, called my-team. Inside are rules, 5 checklists and 11 agents. Every big job goes the same way: it plans, you say yes, it builds, others check.">
   </picture>
 </p>
 

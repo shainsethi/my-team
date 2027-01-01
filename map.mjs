@@ -1,4 +1,4 @@
-import { existsSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const step = (name, says) => ({ kind: 'step', name, says });
@@ -92,93 +92,70 @@ The agents are in the [README](README.md), and everything made by other people i
 `;
 
 const tools = ['Claude', 'Codex', 'Gemini', 'Kiro'];
-const W = 680;
-const edge = 36;
-const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const widthOf = (text, size) => [...text].reduce((sum, c) => sum + (/[ijlI.,' ]/.test(c) ? 0.3 : /[rtf]/.test(c) ? 0.44 : /[mwMW]/.test(c) ? 0.9 : /[A-Z]/.test(c) ? 0.68 : 0.6), 0) * size;
-const words = (x, y, text, size, color, weight = 400, anchor = 'start') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${escape(text)}</text>`;
-const box = (x, y, w, h, fill, stroke, r, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${more}/>`;
-const path = (d, stroke, w) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" />`;
+const rules = ['Plan first', 'You decide', 'Show proof', 'Small steps'];
+const checklists = ['New app', 'New feature', 'Fix a bug', 'Clean up', 'Go live'];
+const bigJob = ['It plans', 'You say yes', 'It builds', 'Others check'];
+const label = `${tools.slice(0, -1).join(', ')} and ${tools.at(-1)} all read one folder on your computer, called my-team. Inside are rules, ${checklists.length} checklists and ${agents.length} agents. Every big job goes the same way: it plans, you say yes, it builds, others check.`;
 
-const icons = [
-  '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  '<rect x="8" y="8" width="8" height="12" rx="4"/><path d="M9 8a3 3 0 0 1 6 0M8 13H4M16 13h4M8 17l-3 2M16 17l3 2M8.5 10L5 7.5M15.5 10L19 7.5"/>',
-  '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2 4-4"/>',
-];
-const agentIcon = (c, icon, cx, cy) => `<circle cx="${cx}" cy="${cy}" r="24" fill="${c.ink}" stroke="${c.sheet}" stroke-width="3"/><g transform="translate(${cx - 14.4} ${cy - 14.4}) scale(1.2)" fill="none" stroke="${c.sheet}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
+const W = 640;
+const H = 684;
+const edge = 20;
+const inner = W - 2 * edge;
+const widthOf = (text, size) => [...text].reduce((sum, c) => sum + (/[ijlI.,' ]/.test(c) ? 0.3 : /[rtf]/.test(c) ? 0.44 : /[mwMW]/.test(c) ? 0.9 : /[A-Z]/.test(c) ? 0.68 : 0.6), 0) * size;
+const words = (x, y, text, size, color, weight = 400, anchor = 'start') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${text}</text>`;
+const box = (x, y, w, h, fill, stroke, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+const path = (d, stroke, w) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const site = (file) => readFileSync(join(team, 'docs', file), 'utf8');
+const faces = [...site('agents.html').matchAll(/aria-controls="[a-z-]+"><svg[^>]*>(.*?)<\/svg>/g)].map(([, face]) => face);
+const logo = (name, x, y, size, ink) => site(`icons/${name.toLowerCase()}.svg`).trim()
+  .replace(/<svg[^>]*?(viewBox="[^"]*")[^>]*>/, `<svg $1 x="${x}" y="${y}" width="${size}" height="${size}">`).replace('#111111', ink);
 
 function draw(c) {
   const art = [];
-  const size = 25;
-  const gap = 18;
-  const pad = Math.min(24, (W - 2 * edge - tools.reduce((sum, name) => sum + widthOf(name, size), 0)) / tools.length / 2);
-  let x = 16;
+
+  const card = (inner - (tools.length - 1) * 12) / tools.length;
   tools.forEach((name, i) => {
-    const w = widthOf(name, size) + 2 * pad;
-    if (!i) art.push(`<path d="M${x - 8} 66L${x} 20q1 -8 9 -8h${w - 18}q8 0 9 8L${x + w + 8} 66z" fill="${c.folder}"/>`);
-    art.push(words(x + w / 2, 48, name, size, i ? c.soft : c.onFolder, i ? 400 : 700, 'middle'));
-    x += w;
+    const x = edge + i * (card + 12);
+    const start = x + (card - 36 - widthOf(name, 22)) / 2;
+    const middle = x + card / 2;
+    const into = W / 2 + (i - (tools.length - 1) / 2) * 44;
+    art.push(path(`M${middle} 74C${middle} 112 ${into} 96 ${into} 134`, c.folderEdge, 3), box(x, 20, card, 54, c.page, c.rule, 12));
+    if (name === 'Kiro') art.push(box(start, 33, 28, 28, '#9046ff', 'none', 6), logo(name, start + 4, 37, 20, c.ink));
+    else art.push(logo(name, start, 33, 28, c.ink));
+    art.push(words(start + 36, 55, name, 22, c.ink, 600));
   });
 
-  let y = 98;
-  const you = (text) => {
-    const w = widthOf(text, 26) + 44;
-    art.push(box(W - edge - w, y, w, 58, c.slip, 'none', 14), words(W - edge - w / 2, y + 38, text, 26, c.slipInk, 600, 'middle'));
-    y += 58 + gap;
-  };
-  const yes = () => {
-    const at = W - edge - 210;
-    art.push(box(at, y + 8, 210, 82, c.depth, c.depth, 12), box(at, y, 210, 82, c.slip, c.depth, 12), words(at + 105, y + 59, 'Yes', 50, c.slipInk, 700, 'middle'));
-    y += 90 + gap;
-  };
-  const plan = (text, built) => {
-    art.push(box(edge, y, 540, 122, c.page, c.rule, 14), words(edge + 22, y + 40, text, 26, c.ink, 600));
-    ['Sign up', 'Sign in', 'Sign out'].forEach((piece, i) => {
-      const at = edge + 22 + i * 168;
-      const done = i < built;
-      art.push(done ? box(at, y + 62, 32, 32, c.ink, c.ink, 7) + path(`M${at + 8} ${y + 78}l5.5 5.5 10.5 -11.5`, c.page, 3.4) : box(at, y + 62, 32, 32, 'none', c.soft, 7, 'stroke-dasharray="5 4"'));
-      art.push(words(at + 44, y + 87, piece, size, done ? c.ink : c.soft, done ? 700 : 400));
-    });
-    y += 122 + gap;
-  };
-  const checkers = () => {
-    icons.forEach((icon, i) => art.push(agentIcon(c, icon, edge + 24 + i * 36, y + 24)));
-    art.push(words(edge + 136, y + 33, 'At the end, separate agents check it', size, c.ink));
-    y += 48 + gap;
-  };
+  art.push(`<path d="M${edge} 176L${edge + 8} 142q2 -8 10 -8h${inner - 36}q8 0 10 8l8 34z" fill="${c.folder}"/>`, box(edge, 166, inner, 316, c.folder, 'none', 10));
+  const sheet = (inner - 48) / 3;
+  const sheetAt = (i) => edge + 14 + i * (sheet + 10);
+  ['Rules', `${checklists.length} checklists`, `${agents.length} agents`].forEach((title, i) => art.push(box(sheetAt(i), 158, sheet, 290, c.sheet, c.folderEdge, 6), words(sheetAt(i) + 16, 197, title, 25, c.ink, 700)));
+  rules.forEach((rule, i) => art.push(path(`M${sheetAt(0) + 17} ${235 + i * 41}l5 5.5 10 -12`, c.ink, 3), words(sheetAt(0) + 42, 242 + i * 41, rule, 22, c.ink)));
+  checklists.forEach((name, i) => art.push(box(sheetAt(1) + 17, 226 + i * 33, 18, 18, 'none', c.ink, 5), words(sheetAt(1) + 46, 242 + i * 33, name, 22, c.ink)));
+  faces.forEach((face, i) => {
+    const row = Math.floor(i / 3);
+    const inRow = Math.min(3, faces.length - row * 3);
+    const cx = sheetAt(2) + sheet / 2 + (i % 3 - (inRow - 1) / 2) * 50;
+    const cy = 234 + row * 43;
+    art.push(`<circle cx="${cx}" cy="${cy}" r="18" fill="${c.ink}"/><g transform="translate(${cx - 10.8} ${cy - 10.8}) scale(.9)" fill="none" stroke="${c.sheet}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${face}</g>`);
+  });
+  art.push(box(edge, 402, inner, 84, c.pocket, 'none', 10), path(`M${edge} 402H${W - edge}`, c.folderEdge, 2), words(W / 2, 454, 'my-team: one folder on your computer', 28, c.ink, 700, 'middle'));
 
-  you('I want people to sign in');
-  plan('Here is the plan. Is it OK?', 0);
-  yes();
-  plan('First piece is ready. Try it.', 1);
-  checkers();
-  you('You forgot dark mode');
-  art.push(box(edge, y, 438, 58, c.page, c.rule, 14), words(edge + 22, y + 38, 'Fixed, and noted for next time', 26, c.ink, 600));
+  art.push(words(W / 2, 542, 'Every big job goes the same way:', 23, c.soft, 400, 'middle'));
+  const stepAt = (i) => edge + inner / bigJob.length * (i + 0.5);
+  art.push(path(`M${stepAt(0)} 594H${stepAt(bigJob.length - 1)}`, c.folderEdge, 3));
+  bigJob.forEach((text, i) => {
+    const you = text.startsWith('You');
+    art.push(`<circle cx="${stepAt(i)}" cy="594" r="22" fill="${you ? c.ink : c.slip}" stroke="${c.ground}" stroke-width="8"/>`, words(stepAt(i), 601, i + 1, 20, you ? c.page : c.slipInk, 700, 'middle'), words(stepAt(i), 648, text, 21, c.ink, you ? 700 : 400, 'middle'));
+  });
 
-  const foot = y + 84;
-  const h = foot + 46;
-  const right = W - 16;
-  const fold = 54;
-  const folder = [
-    `<rect y="64" width="${W}" height="${h - 64}" fill="${c.folder}"/>`,
-    `<path d="M16 78H${right + 4}V${foot}H16z" fill="${c.under}" stroke="${c.folderEdge}" stroke-width="1.5"/>`,
-    `<path d="M16 76H${right}V${foot}H16z" fill="${c.sheet}"/>`,
-  ];
-  const front = [
-    `<path d="M${right - fold} ${foot}L${right} ${foot - fold}V${foot}z" fill="${c.under}"/>`,
-    `<path d="M${right - fold} ${foot}V${foot - fold + 12}q0 -12 12 -12H${right}z" fill="url(#curl)" stroke="${c.folderEdge}" stroke-opacity=".5"/>`,
-    `<rect y="${foot}" width="${W}" height="${h - foot}" fill="${c.pocket}"/>`,
-    path(`M0 ${foot}H${W}`, c.folderEdge, 2),
-  ];
-  const curl = `<linearGradient id="curl" x1="0" y1="0" x2=".5" y2=".5"><stop stop-color="${c.sheet}"/><stop offset=".6" stop-color="${c.sheet}"/><stop offset="1" stop-color="${c.curl}"/></linearGradient>`;
-  const label = `A chat. You: I want people to sign in. AI: Here is the plan, in three pieces. Is it OK? You: Yes. AI: First piece is ready. Try it. At the end, separate agents check it. You: You forgot dark mode. AI: Fixed, and noted for next time. It works in ${tools.join(', ')}.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="${escape(label)}"><clipPath id="edge"><rect width="${W}" height="${h}" rx="10"/></clipPath>${curl}<g clip-path="url(#edge)"><rect width="${W}" height="${h}" fill="${c.ground}"/>${[...folder, ...art, ...front].join('')}</g><rect x="1" y="1" width="${W - 2}" height="${h - 2}" rx="9" fill="none" stroke="${c.rule}" stroke-width="2"/></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="${label}"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="12" fill="${c.ground}" stroke="${c.rule}" stroke-width="2"/>${art.join('')}</svg>\n`;
 }
 
 export const generated = {
   'map.md': list,
-  'map.svg': draw({ page: '#ffffff', ground: '#f5f3ee', ink: '#1a2b20', soft: '#45544a', rule: '#d1dad3', slip: '#f0e7d2', slipInk: '#1b281e', folder: '#b8cebe', folderEdge: '#7c9785', pocket: '#c1d5c7', onFolder: '#1a2b20', sheet: '#fdfcf9', under: '#f2f0e9', curl: '#c5d1c9', depth: '#1a2b20' }),
-  'map-dark.svg': draw({ page: '#1a201c', ground: '#0c120e', ink: '#edebe5', soft: '#b8c0ba', rule: '#323b34', slip: '#cfc7b0', slipInk: '#141d16', folder: '#293c2f', folderEdge: '#465f4e', pocket: '#2f4236', onFolder: '#f0eee9', sheet: '#151b17', under: '#262d28', curl: '#3f4b43', depth: '#968c71' }),
+  'map.svg': draw({ page: '#ffffff', ground: '#f5f3ee', ink: '#1a2b20', soft: '#45544a', rule: '#d1dad3', slip: '#f0e7d2', slipInk: '#1b281e', folder: '#b8cebe', folderEdge: '#7c9785', pocket: '#c1d5c7', sheet: '#fdfcf9' }),
+  'map-dark.svg': draw({ page: '#1a201c', ground: '#0c120e', ink: '#edebe5', soft: '#b8c0ba', rule: '#323b34', slip: '#cfc7b0', slipInk: '#141d16', folder: '#293c2f', folderEdge: '#465f4e', pocket: '#2f4236', sheet: '#151b17' }),
 };
 
 if (realpathSync(process.argv[1]) === import.meta.filename) {

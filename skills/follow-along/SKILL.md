@@ -32,9 +32,11 @@ Build and test only that piece. Then, in under 15 lines:
 - **What happens inside:** follow the tap to the saved data with a few real values, and give the file and line. Say what each new function does.
 - **One question** about something that can really happen with this piece: "Someone taps Sign in twice. What happens?" Give no answers to pick from.
 
+Explain every expert word in a few plain words, or leave it out.
+
 Then wait. They answer in their own words. Say what is right, correct the rest, and add what they missed. If they don't know, give the answer in two lines with a real example before anything else, also when they want to go on. A good idea of theirs goes into this piece, or into the list when it's big. A bad one: say why. After that, start the next piece.
 
-**They say "just build it":** skip the choices, but still stop and show it. Make the question easy, with two answers to pick from, 1 or 2. Say why theirs is right or wrong, and go on. With login, payments, deleting or private data, name the biggest risk in one line before you build.
+**They say "just build it":** reply before you touch any code. Answer your last question if they didn't know, and with login, payments, deleting or private data, name the biggest risk in one line. Then skip the choices and build, but still stop and show it. Make the question easy, with two answers to pick from, 1 or 2. Say why theirs is right or wrong, and go on.
 
 ## Before "done": what is left
 For each new file, function, option and package, ask: **what would a user lose without it?** Nothing: delete it and run the checks again. Then tell them what came out, and each part that stays with its one sentence. If one sentence isn't enough, that part does two jobs: split it.

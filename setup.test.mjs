@@ -469,6 +469,28 @@ test('the rule file stays short, and every folder, file and own skill it names i
   for (const agent of readdirSync(join(team, 'agents'))) assert.ok(other.includes(`\`${agent.replace('.md', '')}\``), `${agent} is not in other-work.md`);
 });
 
+test('every skill list in agents/ is short, dated and true', () => {
+  const placeOf = (skill) => ['skills', 'borrowed', 'stack'].find((folder) => existsSync(join(team, folder, skill, 'SKILL.md')));
+  for (const { name, text } of filesIn('agents').filter(({ name }) => name !== 'beginner-tester.md')) {
+    const list = text.split('## Your skills\n')[1]?.split('\n## ')[0];
+    assert.ok(list, `agents/${name} has no "Your skills"`);
+    const rows = list.split('\n').filter((line) => line.startsWith('| `'));
+    assert.ok(rows.length <= 10, `agents/${name} lists ${rows.length} skills, 10 at most`);
+    if (rows.length) assert.match(list, /^Last looked at: \d{4}-\d\d-\d\d\./m, `agents/${name} doesn't say when its list was last looked at`);
+    const skills = rows.map((row) => row.match(/^\| `([^`]+)`/)[1]);
+    assert.equal(new Set(skills).size, skills.length, `agents/${name} lists a skill twice`);
+    for (const [at, skill] of skills.entries()) {
+      const place = placeOf(skill);
+      if (!place && rows[at].includes('in Claude Code')) continue;
+      assert.ok(place, `agents/${name} lists ${skill}, which is missing`);
+      assert.ok(place !== 'stack' || rows[at].includes('`~/.my-team/stack/`'), `agents/${name} doesn't say that ${skill} is in stack/`);
+      const words = readFileSync(join(team, place, skill, 'SKILL.md'), 'utf8').trim().split(/\s+/).length;
+      assert.equal(rows[at].includes('` (long) |'), words > 2000, `agents/${name}: ${skill} has ${words} words, and only over 2,000 gets "(long)"`);
+    }
+    for (const [, skill] of list.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)) assert.ok(placeOf(skill) || skills.includes(skill), `agents/${name} names ${skill}, which is missing`);
+  }
+});
+
 test('a skill for one tool stays off until a project needs it, and the list in stack/ says when', () => {
   const home = newHome();
   mkdirSync(join(home, '.kiro'));

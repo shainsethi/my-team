@@ -90,8 +90,8 @@ The top of every file in [`lessons/`](lessons) says when to read it, so the AI o
 |  | [teach](borrowed/teach) | manual /teach: learn a topic over weeks | borrowed |
 | Design | [new-app](steps/new-app.md) | pick tools and first version | step |
 |  | two shapes | sketch two layouts, pick one | rule |
-|  | [frontend-design](borrowed/frontend-design) | design a new screen | borrowed |
-|  | [impeccable](borrowed/impeccable) | improve an existing screen | borrowed |
+|  | [frontend-design](borrowed/frontend-design) | make a quick, simple page | borrowed |
+|  | [impeccable](borrowed/impeccable) | design or improve a screen or website | borrowed |
 | Build | [feature](steps/feature.md) | add or change behavior, test first | step |
 |  | [fix-bug](steps/fix-bug.md) | find and fix the real cause | step |
 |  | [change-code](steps/change-code.md) | clean up without changing behavior | step |
@@ -162,7 +162,7 @@ My rules use skills from the people below, so this repo includes them, each with
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen | `humanizer` | MIT |
 | [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus | `impeccable` and its five agents. It downloads a program from its author the first time | Apache 2.0 |
 | [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | Apache 2.0 |
-| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets` (trimmed to work alone), `teach` and `grill-me` | MIT |
+| [Matt Pocock](https://github.com/mattpocock/skills) | `to-tickets` and `grill-me` (both changed to work alone), and `teach` | MIT |
 | [ponytail](https://github.com/dietrichgebert/ponytail) by Dietrich Gebert | `ponytail-audit`, `ponytail-review` and the four that go with them | MIT |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx | `taste-copywriting` | MIT |
 | [Addy Osmani](https://github.com/addyosmani/agent-skills) | `security-and-hardening`, `performance-optimization`, `documentation-and-adrs`, `api-and-interface-design`, `accessibility-engineering`, `deprecation-and-migration`, `observability-and-instrumentation`, `browser-testing-with-devtools`, and `frontend-ui-engineering` in `stack/` | MIT |

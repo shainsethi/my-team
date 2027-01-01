@@ -124,7 +124,15 @@
       {
         "name": "teach",
         "path": "skills/productivity/teach"
-      },
+      }
+    ]
+  },
+  {
+    "repo": "mattpocock/skills",
+    "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+    "licence": "MIT",
+    "changed": "It holds the text of his skill grilling, so it works alone, and it looks facts up itself instead of starting an agent.",
+    "skills": [
       {
         "name": "grill-me",
         "path": "skills/productivity/grill-me"

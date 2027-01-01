@@ -10,7 +10,7 @@ Read when: you start something new, or pick a framework, database, animation or 
 | Movement | Reanimated, plus expo-haptics for buzzes | CSS first, then Motion. Anime.js for detailed timelines | Remotion's own |
 | Ready-made animations | lottie-react-native | lottie-web | @remotion/lottie |
 | Drawings and 3D | react-native-svg | SVG, Konva for 2D canvas, Three.js only if 3D is the point | SVG |
-| Design skill | New: `frontend-design`. Improving one: `impeccable`. Never both | same, and `web-design-guidelines` for the reviewer | Remotion's own skills, from remotion.dev |
+| Design skill | `impeccable`. A quick, simple page: `frontend-design`. Never both | same, and `web-design-guidelines` for the reviewer | Remotion's own skills, from remotion.dev |
 
 **New website: pick by the job, Next.js is not the default.**
 - Mostly pages to read (landing page, portfolio, blog, docs): **Astro**.

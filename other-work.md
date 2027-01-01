@@ -48,7 +48,7 @@ Ready-made, in `agents/`, for any project. Your AI has no agent with that name? 
 | I say something like | Agent |
 |---|---|
 | which tech, is there a better way, how should we build this | `tech-lead` |
-| what should we build first, make a plan | `product-manager` |
+| what should we build first, plan a whole app | `product-manager` |
 | who are the rivals, will people pay | `market-researcher` |
 | design this screen or page | `ui-designer` |
 | review the design, is it too bulky | `ux-reviewer` |
@@ -62,6 +62,7 @@ Ready-made, in `agents/`, for any project. Your AI has no agent with that name? 
 - **Small job: do it yourself.** Agents use a lot of my limit. Use one for fresh eyes, or for long work that would fill this chat.
 - **Testing has an order** (skill `bug-hunt`): checks first, then planted bugs and a playground, then agents. No agents on something whose own checks fail.
 - "Test it" or "review it" on big work means 2 or 3 fitting agents at the same time. **"Full team"** means: product-manager and tech-lead, my OK, ui-designer or developer, then qa-tester, ux-reviewer, beginner-tester and code-reviewer together, then fixes. Marketing comes last.
+- **How many is your choice, for each job.** Read `lessons/team-size.md` first. One agent for each part that can be done apart, also two of the same kind, like two `qa-tester` on two flows. Parts that need each other: one agent. Before you start, tell me in one line how many, what each does and why. Afterwards, add one line there: the kind of job, how many, did it help. No project names.
 - The team is complete. Don't add roles, improve one of these.
 - Only this chat starts agents. Never two changing the same files at once.
 - Check what they report before acting on it, tell me in a few plain lines, and record it in the project's note, with the notes skill in `other-skills/README.md` if there is one. Agents read the main note and don't write notes.

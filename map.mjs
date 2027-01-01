@@ -20,8 +20,8 @@ const sections = [
   ['Design', [
     step('new-app', 'pick tools and first version'),
     rule('two shapes', 'sketch two layouts, pick one'),
-    borrowed('frontend-design', 'design a new screen'),
-    borrowed('impeccable', 'improve an existing screen'),
+    borrowed('frontend-design', 'make a quick, simple page'),
+    borrowed('impeccable', 'design or improve a screen or website'),
   ]],
   ['Build', [
     step('feature', 'add or change behavior, test first'),

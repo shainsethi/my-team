@@ -64,20 +64,20 @@ Load the skill yourself before starting, at most three per job. Say "Using: `nam
 
 | I say something like | Skill |
 |---|---|
-| design a new screen or page | `frontend-design` |
-| improve or check an existing screen | `impeccable` |
+| design or improve a screen or website | `impeccable` |
+| a quick page | `frontend-design`, then check on a phone |
 | find all the bugs, is it ready to release | `bug-hunt` |
 | is this app secure, can users see each other's data, audit my Supabase app | `app-check` |
 | step 2 of `steps/fix-bug.md` found no cause. Never load it earlier | `systematic-debugging` |
-| new feature, no clear plan yet; question my plan | `brainstorming`; `grill-me` |
+| unclear feature; plan a big feature | `brainstorming`; `writing-plans` |
 | review my code | `code-review`. You don't have it: follow `agents/code-reviewer.md` |
 | you did this again, fix it for future apps too | `correct` |
 | building anything bigger than a small change; I'm lost, what did you build, AI slop | `follow-along` |
 | teach me this, how does it work, why was it built, where should this go | `how` |
-| a plan too big for one chat; learn a topic over weeks | ask me to type `/to-tickets`; `/teach` |
+| a plan too big for one chat; question my plan; learn a topic over weeks | ask me to type `/to-tickets`; `/grill-me`; `/teach` |
 | teach me the right words, what is this called, make my prompt better | `reframe` |
 | only say back what I want | `in-your-own-words` |
 | hand off, my limit is nearly full | `handoff` |
 
 ## Changing this folder
-Follow `CONTRIBUTING.md`. What is only about me goes in `other-skills/`, which git leaves out.
+Follow `CONTRIBUTING.md`. Also when no skill fits a big job, or I name another.

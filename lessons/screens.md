@@ -10,3 +10,4 @@ Read when: you add or change anything a person sees or taps.
 - **Falling leaves showed through the words.** The words had no solid color behind them. "Behind" only works when what's in front is solid.
 - **A number appearing in a button pushed its neighbour.** Keep room for what can appear later.
 - **Pretty colors were too pale for words.** Measure the contrast (4.5 or more) in light and dark. A test does it.
+- **Four tool names filled the headline, and two more were coming.** Names that can grow go in their own row that wraps. Test it with two and four extra.
